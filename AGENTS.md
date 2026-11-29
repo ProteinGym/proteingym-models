@@ -10,8 +10,8 @@ this repo as a git submodule at `models/`. Read these before changing things:
 
 ## Key facts
 
-- Each top-level folder is one model. The benchmark website globs `models/*/README.md`,
-  so any top-level folder with a `README.md` shows up as a model card.
+- Each folder under `models/` is one model. The benchmark website globs their
+  `README.md` files as model cards, so nothing else belongs there.
 - Models run through [evedesign](https://github.com/evedesignbio/evedesign); every model
   uses the `evedesign-proteingym` console script as its entrypoint (shipped by
   `evedesign[proteingym]`, implemented in `evedesign.proteingym`), and the model card's
@@ -56,6 +56,6 @@ this repo as a git submodule at `models/`. Read these before changing things:
 ## Commands
 
 ```shell
-cd <model> && uv run pytest                 # model unit tests
-docker build -t <model>:latest <model>      # build an image
+cd models/<model> && uv run pytest               # model unit tests
+docker build -t <model>:latest models/<model>    # build an image
 ```

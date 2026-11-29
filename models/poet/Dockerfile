@@ -26,9 +26,9 @@ RUN uv sync --no-cache
 
 # PoET weights and their license from Zenodo
 RUN mkdir -p /opt/program/data && \
-    curl -L "https://zenodo.org/records/10061322/files/poet.ckpt?download=1" \
+    curl -L -f --retry 3 --retry-delay 5 "https://zenodo.org/records/10061322/files/poet.ckpt?download=1" \
         -o /opt/program/data/poet.ckpt && \
-    curl -L "https://zenodo.org/records/10061322/files/LICENSE?download=1" \
+    curl -L -f --retry 3 --retry-delay 5 "https://zenodo.org/records/10061322/files/LICENSE?download=1" \
         -o /opt/program/data/LICENSE
 
 ENTRYPOINT ["uv", "run", "evedesign-proteingym"]
