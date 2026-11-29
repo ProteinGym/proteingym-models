@@ -9,6 +9,8 @@ model_class: "proteingym.models.s3f.model:S3F"
 
 tags: ["zero-shot"]
 
+family: Sequence-structure
+
 # Multi-target support flag
 multi_y: false
 

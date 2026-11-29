@@ -9,6 +9,8 @@ model_class: "proteingym.models.esm_if1.model:ESMIF1"
 
 tags: ["zero-shot"]
 
+family: Structure
+
 # Multi-target support flag
 multi_y: false
 

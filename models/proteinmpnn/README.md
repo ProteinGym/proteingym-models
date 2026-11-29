@@ -9,6 +9,8 @@ model_class: "evedesign.models.mpnn:LigandMPNN"
 
 tags: ["zero-shot"]
 
+family: Structure
+
 # Multi-target support flag
 multi_y: false
 

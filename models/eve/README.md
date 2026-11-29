@@ -9,6 +9,8 @@ model_class: "evedesign.models.eve:EVE"
 
 tags: ["zero-shot", "embeddable"]
 
+family: MSA
+
 # Multi-target support flag
 multi_y: false
 

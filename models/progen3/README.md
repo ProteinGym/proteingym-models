@@ -9,6 +9,8 @@ model_class: "proteingym.models.progen3.model:ProGen3"
 
 tags: ["zero-shot"]
 
+family: pLM
+
 # Multi-target support flag
 multi_y: false
 

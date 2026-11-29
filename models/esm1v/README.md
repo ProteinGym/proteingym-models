@@ -9,6 +9,8 @@ model_class: "proteingym.models.esm1v.model:ESM1v"
 
 tags: ["zero-shot", "embeddable"]
 
+family: pLM
+
 # Multi-target support flag
 multi_y: false
 

@@ -9,6 +9,8 @@ model_class: "proteingym.models.pottsmpnn.model:PottsMPNN"
 
 tags: ["zero-shot"]
 
+family: Structure
+
 # Multi-target support flag
 multi_y: false
 

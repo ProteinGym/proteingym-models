@@ -43,6 +43,10 @@ this repo as a git submodule at `models/`. Read these before changing things:
   `progen3`). Drop the override once those upstreams support NumPy 2.
 - Model cards are parsed by `proteingym.base.model.ModelCard` from
   [proteingym-base](https://github.com/ProteinGym/proteingym-base).
+- `family` groups and colours a model on the leaderboard; the benchmark owns the list of
+  labels, in its `src/lib/benchmark.ts`, and `generate_models_list.py --validate` rejects
+  one it does not know. 9 cards have none yet and plot grey. A size or configuration
+  variant also sets `variant_of` naming the card it belongs to.
 - Images are tagged `<model-folder>:latest`; the model card is baked into the image at
   `/opt/program/README.md` and predictions are written to `/opt/program/output`.
 - Models must run offline: weights are downloaded at Docker build time.

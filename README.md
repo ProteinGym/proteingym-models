@@ -67,6 +67,9 @@ model_class: "proteingym.models.blosum62.model:SubstitutionMatrixScorer"
 # add "embeddable" if the model can produce embeddings (see `embed` below)
 tags: ["zero-shot"]
 
+# Method family, which colours and groups the model on the leaderboard
+family: Baseline
+
 # Multi-target support flag
 multi_y: false
 
@@ -82,6 +85,8 @@ hyper_parameters:
 | `name`             | Yes      | Model identifier. Usually the folder name, but it may differ (e.g. `huggingface-regressor` is named `ritaregressor`). |
 | `model_class`      | Yes      | evedesign model class the runner imports, instantiates and scores with. |
 | `tags`             | Yes      | `zero-shot` or `supervised`; optionally `embeddable`. |
+| `family`           | No       | Method family, which colours and groups the model on the leaderboard: `Sequence-structure`, `MSA`, `pLM`, `Structure` or `Baseline`. Without it the model plots grey. |
+| `variant_of`       | No       | The card this one is a size/configuration variant of, e.g. `esm2` on an `esm2-8m` card. The leaderboard's "best per model" view keeps the strongest card of each group; a card without it is its own group. |
 | `multi_y`          | No       | Whether the model supports multiple targets. |
 | `hyper_parameters` | No       | Constructor keyword arguments for `model_class`. |
 
