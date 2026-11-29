@@ -1,8 +1,8 @@
 # ProteinGym2 Models
 
 The model zoo for [ProteinGym](https://github.com/ProteinGym/proteingym-benchmark).
-Each top-level folder is one model: a small Python package with a Dockerfile and a
-model card. The [benchmark repo](https://github.com/ProteinGym/proteingym-benchmark)
+Each folder under [models/](models/) is one model: a small Python package with a
+Dockerfile and a model card. The [benchmark repo](https://github.com/ProteinGym/proteingym-benchmark)
 mounts this repo as a git submodule at `models/`, runs the models through its DVC
 pipelines and shows the model cards on its website.
 
@@ -10,8 +10,8 @@ Submit a model with a pull request here; see the benchmark's [CONTRIBUTING.md](h
 for the submission policy and how CI validates your model.
 
 > [!IMPORTANT]
-> The website treats every top-level folder with a `README.md` as a model card.
-> Don't add non-model top-level folders that contain a `README.md`.
+> The benchmark's website treats every folder under `models/` as a model card, so
+> nothing else belongs there.
 
 This document describes how a model is structured so the benchmark can run it.
 
@@ -30,7 +30,7 @@ model class named in the model card and its hyperparameters.
 ## Layout
 
 ```tree
-<model-folder>/
+models/<model-folder>/
 ├── README.md            # model card: YAML front matter + description
 ├── Dockerfile           # image the benchmark runs
 ├── Singularity.def      # optional, for HPC clusters without Docker
@@ -44,9 +44,9 @@ model class named in the model card and its hyperparameters.
 A model whose `model_class` already lives in evedesign (e.g.
 `evedesign.models.esm2:ESM2`) has no Python source at all. Drop `src/` and the
 `[build-system]`/`[tool.hatch…]` sections, set `package = false` under
-`[tool.uv]`, and don't copy `src/` in the container recipe. See [esm2](esm2/),
-[eve](eve/), [evmutation](evmutation/), [evmutation2](evmutation2/) and
-[proteinmpnn](proteinmpnn/).
+`[tool.uv]`, and don't copy `src/` in the container recipe. See
+[esm2](models/esm2/), [eve](models/eve/), [evmutation](models/evmutation/),
+[evmutation2](models/evmutation2/) and [proteinmpnn](models/proteinmpnn/).
 
 ## Model card
 
@@ -118,13 +118,14 @@ There is nothing to copy into a model. It exposes three commands:
 
 - If evedesign already wraps the model (e.g. `evedesign.models.esm2:ESM2`),
   point `model_class` at it and set its constructor arguments in
-  `hyper_parameters`. See [esm2](esm2/), [evmutation](evmutation/),
-  [evmutation2](evmutation2/).
+  `hyper_parameters`. See [esm2](models/esm2/), [evmutation](models/evmutation/),
+  [evmutation2](models/evmutation2/).
 - Otherwise, write a class in `model.py` that subclasses evedesign's `BaseModel`
   (or `SupervisedBaseModel`) and the interfaces it supports, such as `Scorer`
   and `Transformer`, and point `model_class` at it. See
-  [blosum62](blosum62/src/proteingym/models/blosum62/model.py) for a minimal
-  example, or [esmc](esmc/), [gemme](gemme/), [rsalor](rsalor/).
+  [blosum62](models/blosum62/src/proteingym/models/blosum62/model.py) for a
+  minimal example, or [esmc](models/esmc/), [gemme](models/gemme/),
+  [rsalor](models/rsalor/).
 
 ## Containerization
 
@@ -148,7 +149,7 @@ COPY src/ src/
 RUN uv sync --no-cache
 
 # Bake weights into the image at build time; containers may run without network.
-# See esmc/Dockerfile for a pinned Hugging Face download.
+# See models/esmc/Dockerfile for a pinned Hugging Face download.
 
 ENTRYPOINT ["uv", "run", "evedesign-proteingym"]
 ```
@@ -169,10 +170,10 @@ dependencies — `typer`, `polars`, `rich`, `dill` — arrive through the
 The benchmark expects the image to be tagged `<model-folder>:latest`:
 
 ```shell
-docker build -t blosum62:latest blosum62
+docker build -t blosum62:latest models/blosum62
 
 docker run --rm \
-  -v $(pwd)/pls/tests/data/Dummy_test_P0DX94.splits.pgdata:/data.pgdata \
+  -v $(pwd)/models/pls/tests/data/Dummy_test_P0DX94.splits.pgdata:/data.pgdata \
   -v $(pwd)/output:/opt/program/output \
   blosum62:latest train \
   --dataset-file /data.pgdata --target charge --split random --test-fold 0
