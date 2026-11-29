@@ -9,6 +9,8 @@ model_class: "evedesign.models.esm2:ESM2"
 
 tags: ["zero-shot", "embeddable"]
 
+family: pLM
+
 # Multi-target support flag
 multi_y: false
 

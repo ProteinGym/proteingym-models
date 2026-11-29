@@ -9,6 +9,8 @@ model_class: "proteingym.models.msa_transformer.model:MSATransformer"
 
 tags: ["zero-shot"]
 
+family: MSA
+
 # Multi-target support flag
 multi_y: false
 

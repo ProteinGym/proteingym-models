@@ -9,6 +9,8 @@ model_class: "proteingym.models.blosum62.model:SubstitutionMatrixScorer"
 
 tags: ["zero-shot"]
 
+family: Baseline
+
 # Multi-target support flag
 multi_y: false
 

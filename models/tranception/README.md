@@ -9,6 +9,8 @@ model_class: "proteingym.models.tranception.model:Tranception"
 
 tags: ["zero-shot"]
 
+family: pLM
+
 # Multi-target support flag
 multi_y: false
 

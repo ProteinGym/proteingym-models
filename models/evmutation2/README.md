@@ -9,6 +9,8 @@ model_class: "evedesign.models.evmutation2:EVmutation2"
 
 tags: ["zero-shot", "embeddable"]
 
+family: MSA
+
 # Multi-target support flag
 multi_y: false
 

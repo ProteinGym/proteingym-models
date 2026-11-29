@@ -9,6 +9,8 @@ model_class: "evedesign.models.evcouplings:EVcouplingsPLM"
 
 tags: ["zero-shot"]
 
+family: MSA
+
 # Multi-target support flag
 multi_y: false
 

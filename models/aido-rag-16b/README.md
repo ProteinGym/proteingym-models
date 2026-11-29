@@ -9,6 +9,8 @@ model_class: "proteingym.models.aido_rag_16b.model:AidoProteinRAG16B"
 
 tags: ["zero-shot"]
 
+family: Sequence-structure
+
 # Multi-target support flag
 multi_y: false
 

@@ -9,6 +9,8 @@ model_class: "proteingym.models.poet.model:PoET"
 
 tags: ["zero-shot"]
 
+family: MSA
+
 # NOTE: PoET is GPU-only. The wrapper calls .cuda()/.half() directly and takes
 # no `device` hyperparameter, so it cannot run on CPU and will fail in CPU-only
 # CI (progen3 is the only other GPU-only model). Run it with `docker run --gpus all`

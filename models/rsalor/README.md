@@ -9,6 +9,8 @@ model_class: "proteingym.models.rsalor.model:rsalor"
 
 tags: ["zero-shot"]
 
+family: Sequence-structure
+
 # Multi-target support flag
 multi_y: false
 

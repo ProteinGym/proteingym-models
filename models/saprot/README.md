@@ -8,6 +8,8 @@ model_class: "proteingym.models.saprot.model:SaProt"
 
 tags: ["zero-shot"]
 
+family: Structure
+
 # Multi-target support flag
 multi_y: false
 
