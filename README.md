@@ -1,4 +1,4 @@
-# ProteinGym2 Models
+# ProteinGym Models
 
 The model zoo for [ProteinGym](https://github.com/ProteinGym/proteingym-benchmark).
 Each folder under [models/](models/) is one model: a small Python package with a
