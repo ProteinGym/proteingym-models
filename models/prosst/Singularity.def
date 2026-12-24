@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ vendor/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ vendor/ pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # build-essential only for triton's runtime C-wrapper JIT
@@ -21,8 +21,16 @@ From: python:3.12-slim-bookworm
     # the benchmark binds a host directory here for predictions;
     # apptainer cannot create a missing bind target inside the image
     mkdir -p /opt/program/output
+    # Fetch unmodified upstream ProSST quantizer at pinned commit (CC-BY-NC-ND-4.0)
+    mkdir -p /opt/program/upstream/ProSST
+    git -C /opt/program/upstream/ProSST init
+    git -C /opt/program/upstream/ProSST remote add origin https://github.com/ai4protein/ProSST.git
+    git -C /opt/program/upstream/ProSST fetch --depth 1 origin 13bd56495641a84cd5475eaef7aa98b14fdc6ed5
+    git -C /opt/program/upstream/ProSST checkout FETCH_HEAD
+    rm -rf /opt/program/upstream/ProSST/.git
+
     # structure quantizer weights (GVP encoder + 2048-cluster k-means codebook)
-    STATIC=/opt/program/src/proteingym/models/prosst/structure/static
+    STATIC=/opt/program/upstream/ProSST/prosst/structure/static
     URL=https://github.com/ai4protein/ProSST/raw/13bd56495641a84cd5475eaef7aa98b14fdc6ed5/prosst/structure/static
     mkdir -p $STATIC
     curl -fL $URL/AE.pt -o $STATIC/AE.pt
@@ -36,6 +44,7 @@ From: python:3.12-slim-bookworm
 
 %environment
     export PATH="/opt/program/.venv/bin:$PATH"
+    export PROSST_UPSTREAM_DIR=/opt/program/upstream/ProSST
     export HF_HUB_OFFLINE=1
     # trust_remote_code copies modeling files into HF_MODULES_CACHE, which must be writable
     export HF_MODULES_CACHE=/tmp/hf_modules_cache

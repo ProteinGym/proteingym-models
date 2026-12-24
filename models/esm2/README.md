@@ -51,3 +51,9 @@ please refer to the [accompanying paper](https://www.biorxiv.org/content/10.1101
 | [esm2_t30_150M_UR50D](https://huggingface.co/facebook/esm2_t30_150M_UR50D) | 30 | 150M    |
 | [esm2_t12_35M_UR50D](https://huggingface.co/facebook/esm2_t12_35M_UR50D) | 12 | 35M     |
 | [esm2_t6_8M_UR50D](https://huggingface.co/facebook/esm2_t6_8M_UR50D)  | 6  | 8M      |
+
+## License
+
+The `evedesign` `ESM2` wrapper and the Meta
+[ESM-2](https://github.com/facebookresearch/esm) checkpoints (fetched from
+Hugging Face Hub on first use) are MIT-licensed.

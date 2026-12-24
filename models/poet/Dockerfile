@@ -19,6 +19,7 @@ ENV TORCH_CUDA_ARCH_LIST="8.9;9.0"
 WORKDIR /opt/program
 
 COPY README.md README.md
+COPY LICENSE LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY src/ src/

@@ -1,3 +1,6 @@
+// Modified by ProteinGym (2026) from Stanford FutureData / Databricks
+// MegaBlocks 0.7.0 (Apache License 2.0): stopped forwarding the deprecated
+// debug_synchronous parameter to cub::DeviceScan for CUDA 13 compatibility.
 #undef CUB_WRAPPED_NAMESPACE
 #define CUB_WRAPPED_NAMESPACE megablocks
 

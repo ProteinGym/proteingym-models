@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE GENBIO_LICENSE APACHE_LICENSE Notice ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # C/C++ compiler for sdists in the lock that build from source
@@ -20,14 +20,20 @@ From: python:3.12-slim-bookworm
     # the benchmark binds a host directory here for predictions;
     # apptainer cannot create a missing bind target inside the image
     mkdir -p /opt/program/output
-    # LLM goes to the card's hf_cache_dir; the structure encoder is only found via HF_HOME
+    # Structure tokenizer codebook (downloaded at build time, verified by SHA-256)
+    # plus LLM (hf_cache_dir) and structure encoder (HF_HOME)
     mkdir -p /opt/program/data
+    curl -fL \
+        https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/10305771ef3b452fa3908b3ecc45f961f5afff93/proteingym/baselines/AIDO/utils/codebook.pt \
+        -o /opt/program/data/codebook.pt
+    echo "52139fb587368235751a0464fd3be7a6beb0fff2e96a0164012f858702a9bcf8  /opt/program/data/codebook.pt" | sha256sum -c -
     uv run --no-sync hf download genbio-ai/AIDO.Protein-RAG-16B-proteingym-dms-zeroshot \
         --cache-dir /opt/program/data/hf_cache
     HF_HOME=/opt/program/data/hf_home uv run --no-sync hf download genbio-ai/AIDO.StructureEncoder
 
 %environment
     export PATH="/opt/program/.venv/bin:$PATH"
+    export AIDO_CODEBOOK_PATH="/opt/program/data/codebook.pt"
     # structure-encoder cache baked in during %post
     export HF_HOME="/opt/program/data/hf_home"
     # offline: use the baked caches and avoid writing .locks/ to a read-only filesystem

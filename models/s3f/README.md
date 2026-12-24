@@ -58,5 +58,13 @@ For details on the architecture and training data, see the [paper](https://arxiv
 
 ## License
 
-The S3F code, including the vendored `s3f/` package, is MIT (see `LICENSE`). The S3F/S2F
-checkpoints are CC-BY-4.0 (Zenodo record 14257708) and ESM-2 weights are MIT.
+The wrapper in `src/` is MIT-licensed. Upstream
+[DeepGraphLearning/S3F](https://github.com/DeepGraphLearning/S3F) is cloned
+unmodified at container build time rather than vendored in this repository.
+While the upstream S3F repository is MIT-licensed (see `LICENSE`), note that
+upstream `s3f/protein.py` and `s3f/residue_constants.py` carry DeepMind's
+Apache License 2.0 headers and upstream `s3f/surface.py` is derived from
+[dMaSIF](https://github.com/FreyrS/dMaSIF) (**CC-BY-NC-ND-4.0**). Built
+container images containing upstream S3F should therefore not be publicly
+redistributed. The S3F/S2F checkpoints are **CC-BY-4.0** (Zenodo record
+14257708) and the ESM-2 weights are MIT-licensed.

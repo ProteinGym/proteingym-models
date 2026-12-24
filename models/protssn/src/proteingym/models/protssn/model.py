@@ -1,9 +1,14 @@
 """
 Wrapper class around ProtSSN (https://github.com/tyang816/ProtSSN)
 """
-import io
 from argparse import Namespace
+import gc
+import importlib.util
+import io
+import os
 from pathlib import Path
+import sys
+import types
 from typing import Any, Self, Sequence
 
 import numpy as np
@@ -21,17 +26,81 @@ from evedesign.system import Entity, System, SystemInstance
 from evedesign.types import StatusCallback
 from evedesign.utils import ensure_sequence, status_done, status_start
 
+def _install_unused_upstream_stubs() -> None:
+    """Install minimal stubs for unused optional upstream imports.
+
+    Unmodified upstream ProtSSN modules import ``rdkit.Chem.GetPeriodicTable``,
+    ``seaborn``, and ``matplotlib.pyplot`` at module scope even though inference
+    never calls them. Registering lightweight stubs only when those packages are
+    absent avoids modifying upstream files or adding unused dependencies.
+    """
+    if importlib.util.find_spec("rdkit") is None:
+        rdkit_mod = types.ModuleType("rdkit")
+        chem_mod = types.ModuleType("rdkit.Chem")
+        chem_mod.GetPeriodicTable = None  # type: ignore[attr-defined]
+        rdkit_mod.Chem = chem_mod  # type: ignore[attr-defined]
+        sys.modules.setdefault("rdkit", rdkit_mod)
+        sys.modules.setdefault("rdkit.Chem", chem_mod)
+    if importlib.util.find_spec("seaborn") is None:
+        sys.modules.setdefault("seaborn", types.ModuleType("seaborn"))
+    if importlib.util.find_spec("matplotlib") is None:
+        mpl_mod = types.ModuleType("matplotlib")
+        pyplot_mod = types.ModuleType("matplotlib.pyplot")
+        mpl_mod.pyplot = pyplot_mod  # type: ignore[attr-defined]
+        sys.modules.setdefault("matplotlib", mpl_mod)
+        sys.modules.setdefault("matplotlib.pyplot", pyplot_mod)
+
+
+def _resolve_upstream_dir() -> Path:
+    """Resolve the cloned upstream ProtSSN repository directory.
+
+    Returns:
+        Path to the upstream ProtSSN checkout from ``PROTSSN_UPSTREAM_DIR`` or
+        the default container path ``/opt/program/upstream/ProtSSN``.
+    """
+    return Path(
+        os.environ.get("PROTSSN_UPSTREAM_DIR", "/opt/program/upstream/ProtSSN")
+    )
+
+
+_UPSTREAM_DIR = _resolve_upstream_dir()
+if _UPSTREAM_DIR.is_dir() and str(_UPSTREAM_DIR) not in sys.path:
+    sys.path.insert(0, str(_UPSTREAM_DIR))
+
 try:
     import biotite.structure as struc
     import biotite.structure.io.pdb as biotite_pdb
-    import torch
+except ImportError:
+    struc = None  # type: ignore[assignment]
+    biotite_pdb = None  # type: ignore[assignment]
 
-    from .upstream.dataset_utils import NormalizeProtein
-    from .upstream.models import GNN_model, PLM_model
-    from .upstream.mutant_dataset import MutantDataset, one_letter
+try:
+    import torch
+    from torch_geometric.data import Batch
+    from transformers import AutoTokenizer, EsmModel
+
+    if not _UPSTREAM_DIR.is_dir():
+        raise ImportError(
+            f"Upstream ProtSSN directory not found: {_UPSTREAM_DIR}"
+        )
+
+    _install_unused_upstream_stubs()
+    from src.dataset.mutant_dataset import MutantDataset, one_letter
+    from src.models import GNN_model, PLM_model
+    from src.module.egnn.network import EGNN
+    from src.utils.dataset_utils import NormalizeProtein
 
     IMPORT_AVAILABLE = True
 except ImportError:
+    Batch = None  # type: ignore[assignment]
+    AutoTokenizer = None  # type: ignore[assignment]
+    EsmModel = None  # type: ignore[assignment]
+    EGNN = None  # type: ignore[assignment]
+    MutantDataset = object  # type: ignore[misc,assignment]
+    NormalizeProtein = object  # type: ignore[misc,assignment]
+    GNN_model = object  # type: ignore[misc,assignment]
+    PLM_model = object  # type: ignore[misc,assignment]
+    one_letter = {}
     IMPORT_AVAILABLE = False
 
 # Index order of the 20 output logits. Verified identical in all three places
@@ -40,10 +109,18 @@ except ImportError:
 # amino_acids_type. A mismatch here would silently mis-score every variant.
 AA_ORDER = "ARNDCQEGHILKMFPSTWYV"
 
+# Canonical 3-letter residue codes accepted by upstream's featurizer.
+_CANONICAL_RESIDUES = frozenset({
+    "ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU", "GLY", "HIS", "ILE",
+    "LEU", "LYS", "MET", "PHE", "PRO", "SER", "THR", "TRP", "TYR", "VAL",
+})
+
 # Residues the featurizer can encode: one_hot_res() returns False for any index
 # >= 20, and safe_index() maps an unknown residue name to the "misc" index, so
 # a single non-standard residue makes the whole graph build fail.
-_STANDARD_RESIDUES = frozenset(one_letter) if IMPORT_AVAILABLE else frozenset()
+_STANDARD_RESIDUES = (
+    frozenset(one_letter) if one_letter else _CANONICAL_RESIDUES
+)
 
 # Backbone atoms get_receptor_inference() requires on every residue it keeps
 _BACKBONE_ATOMS = ("N", "CA", "C")
@@ -59,6 +136,102 @@ _EGNN_CONFIG: dict[str, Any] = {
     "embedding_dim": 64,
     "mlp_num": 2,
 }
+
+
+class _NormalizeProtein(NormalizeProtein):
+    """Adapter implementing ``forward`` for ``torch_geometric >= 2.6``.
+
+    Upstream ``NormalizeProtein`` overrides ``__call__`` for
+    ``torch_geometric == 2.5.3``, whereas ``torch_geometric >= 2.6`` made
+    ``BaseTransform.forward`` abstract.
+    """
+
+    def forward(self, data: Any) -> Any:
+        """Normalize node, coordinate, and edge features in place.
+
+        Args:
+            data: A PyTorch Geometric ``Data`` graph.
+
+        Returns:
+            The normalized graph.
+        """
+        return NormalizeProtein.__call__(self, data)
+
+
+class _DeviceAwarePLMModel(PLM_model):
+    """Subclass of upstream ``PLM_model`` honoring ``args.device``.
+
+    Upstream ``PLM_model`` hardcodes ``.cuda()`` and ``.to("cuda:0")``; this
+    wrapper subclass routes tensors to ``args.device`` so unmodified upstream
+    code runs on both CPU and GPU.
+    """
+
+    def __init__(self, args: Namespace) -> None:
+        """Initialize the ESM-2 backbone on ``args.device``.
+
+        Args:
+            args: Configuration namespace with ``plm`` and ``device`` fields.
+        """
+        torch.nn.Module.__init__(self)
+        self.args = args
+        self.tokenizer = AutoTokenizer.from_pretrained(self.args.plm)
+        self.model = EsmModel.from_pretrained(self.args.plm).to(
+            self.args.device
+        )
+
+    @torch.no_grad()
+    def _nlp_inference(self, input_seqs: list[str], batch: list[Any]) -> Any:
+        """Compute ESM-2 residue embeddings on ``args.device``.
+
+        Args:
+            input_seqs: Amino-acid strings extracted from the graph batch.
+            batch: List of PyTorch Geometric ``Data`` graphs.
+
+        Returns:
+            Batched PyTorch Geometric graph on ``args.device``.
+        """
+        inputs = self.tokenizer(
+            input_seqs, return_tensors="pt", padding=True
+        ).to(self.args.device)
+        batch_lens = (inputs["attention_mask"] == 1).sum(1) - 2
+        outputs = self.model(**inputs)
+        last_hidden_states = outputs.last_hidden_state
+        for idx, (hidden_state, seq_len) in enumerate(
+            zip(last_hidden_states, batch_lens)
+        ):
+            batch[idx].esm_rep = hidden_state[1 : 1 + seq_len]
+            del batch[idx].seq
+
+        batch = [elem.to(self.args.device) for elem in batch]
+        batch_graph = Batch.from_data_list(batch)
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return batch_graph
+
+
+class _DeviceAwareGNNModel(GNN_model):
+    """Subclass of upstream ``GNN_model`` honoring ``args.device``.
+
+    Upstream ``GNN_model.__init__`` unconditionally calls ``.cuda()``; this
+    subclass places the unmodified upstream ``EGNN`` onto ``args.device``.
+    """
+
+    def __init__(self, args: Namespace) -> None:
+        """Initialize the upstream EGNN model on ``args.device``.
+
+        Args:
+            args: Configuration namespace with ``gnn_config``,
+                ``plm_hidden_size``, and ``device`` fields.
+        """
+        torch.nn.Module.__init__(self)
+        self.gnn_config = args.gnn_config
+        self.args = args
+        self.out_dim = 20
+        self.input_dim = self.args.plm_hidden_size
+        self.GNN_model = EGNN(
+            self.gnn_config, self.args, self.input_dim, self.out_dim
+        ).to(self.args.device)
 
 
 class _Featurizer(MutantDataset):
@@ -219,8 +392,9 @@ class ProtSSN(BaseModel, Scorer, MutationScorer, ConditionalMutationScorer):
         """
         if not self.available:
             raise ImportError(
-                "torch/transformers/torch_geometric/biopython/biotite dependencies "
-                "could not be imported. Install them to use this model."
+                "torch/transformers/torch_geometric/biopython/biotite "
+                "dependencies or upstream ProtSSN checkout "
+                "(PROTSSN_UPSTREAM_DIR) could not be imported."
             )
 
         # the checkpoint names its own k and h; a mismatch loads the wrong
@@ -366,7 +540,7 @@ class ProtSSN(BaseModel, Scorer, MutationScorer, ConditionalMutationScorer):
                 f"Normalization statistics {norm_file} not found; k="
                 f"{self.c_alpha_max_neighbors} needs its own cath_k<k>_mean_attr.pt"
             )
-        graph = NormalizeProtein(filename=str(norm_file))(graph)
+        graph = _NormalizeProtein(filename=str(norm_file))(graph)
 
         # get(): label each node with its own residue type
         graph.y = torch.argmax(graph.x[:, :20], dim=1)
@@ -406,9 +580,9 @@ class ProtSSN(BaseModel, Scorer, MutationScorer, ConditionalMutationScorer):
             c_alpha_max_neighbors=self.c_alpha_max_neighbors,
             device=self.device,
         )
-        plm_model = PLM_model(args)
+        plm_model = _DeviceAwarePLMModel(args)
         args.plm_hidden_size = plm_model.model.config.hidden_size
-        gnn_model = GNN_model(args)
+        gnn_model = _DeviceAwareGNNModel(args)
         gnn_model.load_state_dict(
             torch.load(self.gnn_model_path, map_location=self.device)
         )

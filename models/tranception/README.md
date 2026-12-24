@@ -70,6 +70,8 @@ For details on the architecture and training data, see the
 
 ## License
 
-The wrapper and the vendored Tranception code are released under the **MIT
-license** - see `LICENSE` in this directory. The Tranception checkpoints are
-also MIT-licensed.
+The wrapper, the vendored Tranception code, and the Tranception checkpoints are
+released under the **MIT license** (see `LICENSE`). Upstream
+[EVcouplings](https://github.com/debbiemarkslab/EVcouplings) is MIT-licensed.
+`clustalo` (Clustal Omega), installed as a standalone system executable from
+Debian packages for indel retrieval alignment, is licensed under **GPL-2.0**.

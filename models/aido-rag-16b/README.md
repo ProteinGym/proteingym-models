@@ -71,9 +71,16 @@ For details on the architecture and training data, see the [paper](https://doi.o
 
 ## License
 
-The wrapper and the adapted ProteinGym baseline code are MIT-licensed (see
-`LICENSE`); `vendor/protein.py` and `vendor/residue_constants.py` are from
-AlphaFold under Apache 2.0. The weights are under the GenBio AI Community
-License Agreement (see `GENBIO_LICENSE`). Non-commercial use only.
+The wrapper and the adapted ProteinGym baseline code (`vendor/misc.py`) are
+MIT-licensed (see `LICENSE`). `vendor/protein.py` and
+`vendor/residue_constants.py` are adapted from DeepMind AlphaFold under the
+Apache License 2.0 (see `APACHE_LICENSE`).
+
+The `modelgenerator` dependency, the `AIDO.Protein-RAG-16B-proteingym-dms-zeroshot`
+and `AIDO.StructureEncoder` checkpoints, and `codebook.pt` (downloaded at
+container build time, not committed in this repository) are licensed under the
+GenBio AI Community License Agreement (see `GENBIO_LICENSE` and `Notice`).
+Non-commercial use only; non-transferable and revocable. Built container images
+containing these checkpoints should not be publicly redistributed.
 
 Powered by GenBio AI.

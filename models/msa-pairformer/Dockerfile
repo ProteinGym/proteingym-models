@@ -11,6 +11,8 @@ WORKDIR /opt/program
 
 # Copy and install dependencies
 COPY README.md README.md
+COPY LICENSE LICENSE
+COPY MIT_LICENSE MIT_LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY patch_cuequivariance.py patch_cuequivariance.py

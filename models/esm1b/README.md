@@ -60,3 +60,10 @@ refer to the [accompanying paper](https://www.pnas.org/doi/10.1073/pnas.20162391
 
 The checkpoint is fetched from the Hub on first use rather than baked into the
 image, matching [esm2](../esm2/).
+
+## License
+
+The `evedesign` `ESM2` wrapper and the Meta
+[ESM-1b](https://github.com/facebookresearch/esm) checkpoint
+(`facebook/esm1b_t33_650M_UR50S`, fetched from Hugging Face Hub on first use)
+are MIT-licensed.

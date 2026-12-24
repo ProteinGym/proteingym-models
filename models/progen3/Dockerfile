@@ -15,6 +15,8 @@ ENV MAX_JOBS=4 \
 WORKDIR /opt/program
 
 COPY README.md README.md
+COPY LICENSE LICENSE
+COPY MODEL_LICENSE MODEL_LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY src/ src/

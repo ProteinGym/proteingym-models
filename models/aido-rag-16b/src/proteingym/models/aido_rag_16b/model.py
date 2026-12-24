@@ -26,7 +26,26 @@ try:
 except ImportError:
     IMPORT_AVAILABLE = False
 
-# Dedicated zero-shot checkpoint; the base GB.Protein-RAG-16B has no usable scoring head
+# Default location of the AIDO structure tokenizer codebook baked into the
+# container image at build time.
+_DEFAULT_CODEBOOK_PATH = "/opt/program/data/codebook.pt"
+
+
+def _resolve_codebook_path(codebook_path: str | PathLike | None) -> str:
+    """Resolve the AIDO structure tokenizer codebook path.
+
+    Args:
+        codebook_path: Explicit path passed to the model, or None to fall back
+            to ``AIDO_CODEBOOK_PATH`` and then ``/opt/program/data/codebook.pt``.
+
+    Returns:
+        Filesystem path string to ``codebook.pt``.
+    """
+    if codebook_path is not None:
+        return str(codebook_path)
+    return os.environ.get("AIDO_CODEBOOK_PATH", _DEFAULT_CODEBOOK_PATH)
+# Dedicated zero-shot checkpoint; the base GB.Protein-RAG-16B has no usable
+# scoring head.
 _DEFAULT_MODEL_NAME = "genbio-ai/AIDO.Protein-RAG-16B-proteingym-dms-zeroshot"
 
 
@@ -67,6 +86,7 @@ class AidoProteinRAG16B(BaseModel, Scorer, MutationScorer, ConditionalMutationSc
         temp_mt: float = 1.0,
         temp_wt: float = 1.5,
         structure_key: str | None = None,
+        codebook_path: str | PathLike | None = None,
     ):
         """
         Instantiate an AIDO.Protein-RAG-16B model.
@@ -105,6 +125,7 @@ class AidoProteinRAG16B(BaseModel, Scorer, MutationScorer, ConditionalMutationSc
         self.temp_mt = temp_mt
         self.temp_wt = temp_wt
         self.structure_key = structure_key
+        self.codebook_path = _resolve_codebook_path(codebook_path)
 
         self._system: System | None = None
         self._model = None
@@ -235,7 +256,10 @@ class AidoProteinRAG16B(BaseModel, Scorer, MutationScorer, ConditionalMutationSc
             os.environ["HUGGINGFACE_HUB_CACHE"] = str(self.hf_cache_dir)
         cache_dir = str(self.hf_cache_dir) if self.hf_cache_dir is not None else None
 
-        self._str_tokenizer = AIDO_Structure_Tokenizer(device=self.device)
+        self._str_tokenizer = AIDO_Structure_Tokenizer(
+            codebook_path=self.codebook_path,
+            device=self.device,
+        )
 
         self._tokenizer = AutoTokenizer.from_pretrained(
             self.model_name, trust_remote_code=True, cache_dir=cache_dir,
