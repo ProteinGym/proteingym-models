@@ -11,14 +11,23 @@ WORKDIR /opt/program
 
 # Copy and install dependencies
 COPY README.md README.md
+COPY LICENSE LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY src/ src/
 COPY vendor/ vendor/
 RUN uv sync --no-cache
 
-# structure quantizer weights (GVP encoder + 2048-cluster k-means codebook)
-RUN STATIC=/opt/program/src/proteingym/models/prosst/structure/static && \
+# Fetch unmodified upstream ProSST quantizer at pinned commit (CC-BY-NC-ND-4.0)
+RUN mkdir -p /opt/program/upstream/ProSST && \
+    git -C /opt/program/upstream/ProSST init && \
+    git -C /opt/program/upstream/ProSST remote add origin https://github.com/ai4protein/ProSST.git && \
+    git -C /opt/program/upstream/ProSST fetch --depth 1 origin 13bd56495641a84cd5475eaef7aa98b14fdc6ed5 && \
+    git -C /opt/program/upstream/ProSST checkout FETCH_HEAD && \
+    rm -rf /opt/program/upstream/ProSST/.git
+
+# Structure quantizer weights (GVP encoder + 2048-cluster k-means codebook)
+RUN STATIC=/opt/program/upstream/ProSST/prosst/structure/static && \
     URL=https://github.com/ai4protein/ProSST/raw/13bd56495641a84cd5475eaef7aa98b14fdc6ed5/prosst/structure/static && \
     mkdir -p $STATIC && \
     curl -fL $URL/AE.pt -o $STATIC/AE.pt && \
@@ -31,7 +40,8 @@ RUN mkdir -p /opt/program/data && \
         --local-dir /opt/program/data/ProSST-2048
 
 # trust_remote_code copies modeling files into HF_MODULES_CACHE, which must be writable
-ENV HF_HUB_OFFLINE=1 \
+ENV PROSST_UPSTREAM_DIR=/opt/program/upstream/ProSST \
+    HF_HUB_OFFLINE=1 \
     HF_MODULES_CACHE=/tmp/hf_modules_cache
 
 ENTRYPOINT ["uv", "run", "evedesign-proteingym"]

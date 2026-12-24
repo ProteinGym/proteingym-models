@@ -10,13 +10,14 @@ WORKDIR /opt/program
 
 # Copy and install dependencies
 COPY README.md README.md
+COPY LICENSE LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY src/ src/
 RUN uv sync --no-cache
 
 # SaProt_35M_AF2 checkpoint (HF westlake-repl/SaProt_35M_AF2, commit-pinned)
-# and the static foldseek release used for 3Di structure tokens
+# and the static foldseek release used for 3Di structure tokens (GPL-3.0)
 RUN mkdir -p /opt/program/data/SaProt_35M_AF2 /opt/program/bin && \
     for f in config.json special_tokens_map.json tokenizer_config.json vocab.txt pytorch_model.bin; do \
         curl -fL --retry 3 -o /opt/program/data/SaProt_35M_AF2/$f \
@@ -24,6 +25,8 @@ RUN mkdir -p /opt/program/data/SaProt_35M_AF2 /opt/program/bin && \
     done && \
     curl -fL https://github.com/steineggerlab/foldseek/releases/download/10-941cd33/foldseek-linux-avx2.tar.gz \
         | tar -xz -C /opt/program/bin --strip-components=2 foldseek/bin/foldseek && \
+    curl -fL https://raw.githubusercontent.com/steineggerlab/foldseek/10-941cd33/LICENSE.md \
+        -o /opt/program/bin/FOLDSEEK_LICENSE.md && \
     chmod 755 /opt/program/bin/foldseek && \
     /opt/program/bin/foldseek version
 

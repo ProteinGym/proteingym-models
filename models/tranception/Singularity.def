@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # clustalo: only used for indel + inference-time-retrieval scoring

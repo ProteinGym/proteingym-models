@@ -11,20 +11,25 @@ import pytest
 
 from proteingym.models.protssn.model import (
     AA_ORDER,
-    _EGNN_CONFIG,
+    IMPORT_AVAILABLE,
+    MutantDataset,
+    PLM_model,
     ProtSSN,
+    _EGNN_CONFIG,
     _encodable_residues,
     _scatter_to_positions,
+    one_letter,
 )
-from proteingym.models.protssn.upstream.models import PLM_model
-from proteingym.models.protssn.upstream.mutant_dataset import MutantDataset, one_letter
 
 
+@pytest.mark.skipif(
+    not IMPORT_AVAILABLE,
+    reason="Upstream ProtSSN checkout (PROTSSN_UPSTREAM_DIR) not available.",
+)
 def test_aa_order_matches_node_features():
-    """
-    The 20 output logits are indexed by the same list the node one-hot uses.
+    """Verify output logit order matches upstream node one-hot features.
 
-    MutantDataset lists 37 residue names but one_hot_res() rejects any index
+    MutantDataset lists 37 residue names, but one_hot_res() rejects any index
     >= 20, so only the first 20 can appear; if their order differed from
     AA_ORDER every variant would be scored against the wrong column.
     """
@@ -33,11 +38,12 @@ def test_aa_order_matches_node_features():
     assert "".join(one_letter[name] for name in upstream) == AA_ORDER
 
 
+@pytest.mark.skipif(
+    not IMPORT_AVAILABLE,
+    reason="Upstream ProtSSN checkout (PROTSSN_UPSTREAM_DIR) not available.",
+)
 def test_aa_order_matches_sequence_reconstruction():
-    """
-    PLM_model rebuilds the sequence from the node one-hot using its own list,
-    which must agree with the one the features were built from.
-    """
+    """Verify PLM_model sequence reconstruction matches node one-hot order."""
     assert PLM_model.possible_amino_acids == (
         MutantDataset.allowable_features["possible_amino_acids"][:20]
     )
@@ -69,33 +75,40 @@ def test_egnn_config_matches_upstream_checkpoint_config():
     assert "hidden_channels" not in _EGNN_CONFIG
 
 
-def test_checkpoint_name_must_match_k_and_h():
-    """A checkpoint whose k/h disagree with the hyperparameters must not load."""
+def test_checkpoint_name_must_match_k_and_h(monkeypatch):
+    """Verify mismatched k/h in checkpoint filename raises ValueError."""
+    monkeypatch.setattr(ProtSSN, "available", True)
     with pytest.raises(ValueError, match="does not match"):
         ProtSSN(
             gnn_model_path="/data/protssn_k30_h1280.pt",
             c_alpha_max_neighbors=20,
             hidden_channels=512,
+            device="cpu",
         )
 
 
-def test_checkpoint_name_match_is_accepted():
+def test_checkpoint_name_match_is_accepted(monkeypatch):
+    """Verify matching k/h in checkpoint filename is accepted."""
+    monkeypatch.setattr(ProtSSN, "available", True)
     model = ProtSSN(
         gnn_model_path="/data/protssn_k10_h768.pt",
         c_alpha_max_neighbors=10,
         hidden_channels=768,
+        device="cpu",
     )
 
     assert model.c_alpha_max_neighbors == 10
     assert model.hidden_channels == 768
 
 
-def test_non_upstream_checkpoint_name_is_not_second_guessed():
-    """A path that does not follow upstream's naming is left alone."""
+def test_non_upstream_checkpoint_name_is_not_second_guessed(monkeypatch):
+    """Verify non-standard checkpoint filenames skip k/h filename checks."""
+    monkeypatch.setattr(ProtSSN, "available", True)
     model = ProtSSN(
         gnn_model_path="/data/my_finetuned_model.pt",
         c_alpha_max_neighbors=30,
         hidden_channels=512,
+        device="cpu",
     )
 
     assert model.gnn_model_path == "/data/my_finetuned_model.pt"

@@ -58,7 +58,11 @@ For details on the architecture and training data, see the
 
 ## License
 
-ProSST's code, vendored `structure/` quantizer and its static weights are
-licensed **CC-BY-NC-ND-4.0** (non-commercial) - see `LICENSE`. The
-`AI4Protein/ProSST-*` checkpoints state no license and are assumed to fall
-under the same terms; the vendored `torch_scatter` shim is MIT.
+The wrapper in `src/` and the vendored `torch_scatter` shim are MIT-licensed.
+Upstream [ProSST](https://github.com/ai4protein/ProSST) (cloned unmodified at
+container build time rather than vendored in this repository) and its static
+quantizer weights (`AE.pt`, `2048.joblib`) are licensed **CC-BY-NC-ND-4.0**
+(non-commercial, no derivatives; see `LICENSE`). The `AI4Protein/ProSST-*`
+Hugging Face checkpoints specify no separate license and are treated under the
+same non-commercial, no-derivatives terms. Built container images containing
+these files should not be publicly redistributed.

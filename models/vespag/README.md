@@ -71,3 +71,12 @@ For the method and its evaluation, see the
 - The 3B embedder (~11 GB) is fetched from the Hub on first use rather than baked
   into the image, as [esm2](../esm2/) does. The head itself is only 2.6 MB and is
   baked.
+
+## License
+
+The wrapper in `src/` is MIT-licensed. Upstream
+[jschlensok/vespag](https://github.com/jschlensok/vespag) and the baked
+`esm2.pt` head checkpoint are licensed under **GPL-3.0** (see `LICENSE`); the
+corresponding upstream source code is available at the linked repository. The
+ESM-2 3B embedder (`facebook/esm2_t36_3B_UR50D`, fetched from Hugging Face Hub
+on first use) is MIT-licensed.

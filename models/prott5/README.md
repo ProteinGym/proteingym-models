@@ -65,3 +65,12 @@ special-token ids instead of assuming an offset.
 
 Unlike ESM, T5 uses relative position embeddings, so there is no 1022-token
 context limit and long targets are scored without truncation.
+
+## License
+
+The wrapper in `src/` and upstream
+[ProtTrans](https://github.com/agemagician/ProtTrans) code are MIT-licensed;
+`transformers` is Apache License 2.0 and `scikit-learn` is BSD-3-Clause. The
+`Rostlab/prot_t5_xl_uniref50` checkpoint (fetched from Hugging Face Hub on first
+use) is licensed under the **Academic Free License v3.0 (AFL-3.0)** (an
+OSI-approved permissive license).

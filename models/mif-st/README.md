@@ -81,9 +81,9 @@ entity's structure resolves to more than one chain.
 
 ## License
 
-The `sequence-models` package this wrapper depends on (upstream:
-https://github.com/microsoft/protein-sequence-models) is released by Microsoft
-under a BSD-style license (see `LICENSE`, copied verbatim from the upstream
-repository). The MIF-ST and CARP-640M checkpoints are distributed under the BSD
-license on Zenodo ([6573779](https://zenodo.org/record/6573779) and
-[6564798](https://zenodo.org/record/6564798) respectively).
+The wrapper in `src/` is MIT-licensed. The `sequence-models` package (upstream
+[microsoft/protein-sequence-models](https://github.com/microsoft/protein-sequence-models))
+is released by Microsoft under a custom BSD-style license (see `LICENSE`, copied
+verbatim from upstream). The MIF-ST and CARP-640M checkpoints on Zenodo
+([6573779](https://zenodo.org/records/6573779) and
+[6564798](https://zenodo.org/records/6564798)) are licensed under **CC-BY-4.0**.

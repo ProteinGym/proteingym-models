@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md patch_cuequivariance.py ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE MIT_LICENSE patch_cuequivariance.py ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # install git, curl, certificates, and a C compiler (needed by triton to

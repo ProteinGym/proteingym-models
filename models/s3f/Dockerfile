@@ -12,10 +12,19 @@ WORKDIR /opt/program
 
 # Copy and install dependencies
 COPY README.md README.md
+COPY LICENSE LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY src/ src/
 RUN uv sync --no-cache
+
+# Fetch unmodified upstream S3F code at pinned commit
+RUN mkdir -p /opt/program/upstream/S3F && \
+    git -C /opt/program/upstream/S3F init && \
+    git -C /opt/program/upstream/S3F remote add origin https://github.com/DeepGraphLearning/S3F.git && \
+    git -C /opt/program/upstream/S3F fetch --depth 1 origin 2efab6adfb27b8b36f99059a355125ce181fdaf0 && \
+    git -C /opt/program/upstream/S3F checkout FETCH_HEAD && \
+    rm -rf /opt/program/upstream/S3F/.git
 
 # ESM-2-650M weights + S3F checkpoint (Zenodo record 14257708)
 RUN mkdir -p /opt/program/data/esm-model-weights && \
@@ -24,13 +33,13 @@ RUN mkdir -p /opt/program/data/esm-model-weights && \
     curl -fL "https://zenodo.org/records/14257708/files/s3f.pth?download=1" \
         -o /opt/program/data/s3f.pth
 
-ENV S3F_DATA_DIR=/opt/program/data
+ENV S3F_DATA_DIR=/opt/program/data \
+    S3F_UPSTREAM_DIR=/opt/program/upstream/S3F
 
 # pre-compile CPU KeOps kernels into a cache model.py copies at runtime
 RUN KEOPS_CACHE_FOLDER=/opt/program/keops_cache uv run --no-sync python -W ignore - <<'PYEOF'
 import torch
 import torch_geometric.data
-from proteingym.models.s3f.s3f import dataset, gvp, model, protein, surface, task
 from proteingym.models.s3f import model as m
 assert m.IMPORT_AVAILABLE, m._IMPORT_ERROR
 torch.manual_seed(0)

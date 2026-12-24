@@ -67,3 +67,10 @@ refer to the [accompanying paper](https://doi.org/10.1101/2021.07.09.450648).
 
 The five checkpoints total roughly 13 GB and are fetched from the Hub on first
 use rather than baked into the image, matching [esm2](../esm2/).
+
+## License
+
+The wrapper in `src/` and the Meta
+[ESM-1v](https://github.com/facebookresearch/esm) checkpoints
+(`facebook/esm1v_t33_650M_UR90S_1` through `5`, fetched from Hugging Face Hub on
+first use) are MIT-licensed.

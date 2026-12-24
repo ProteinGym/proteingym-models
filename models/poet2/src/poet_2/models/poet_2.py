@@ -3,6 +3,7 @@
 # Copyright (c) 2023, Tri Dao
 # Licensed under the BSD 3-Clause License
 # Modifications made by OpenProtein.AI
+# Further modifications by ProteinGym (2026): added _flash_compat import fallback.
 
 import copy
 import os

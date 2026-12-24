@@ -90,7 +90,8 @@ Scores are on the same scale and orientation as the training labels
 
 ## License
 
-The RITA model weights are downloaded from huggingface (`lightonai`) at run
-time and are not redistributed here; see the model pages for their license.
-scikit-learn (depended on directly, not vendored) is released under the BSD
-3-Clause license
+The wrapper in `src/` is MIT-licensed. The
+[RITA](https://huggingface.co/lightonai) checkpoints (`lightonai/RITA_*`,
+fetched from Hugging Face Hub at run time) are MIT-licensed. `scikit-learn` is
+licensed under the BSD-3-Clause license and `transformers` under the Apache
+License 2.0.

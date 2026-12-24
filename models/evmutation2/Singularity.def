@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program/data
     mkdir -p ${SINGULARITY_ROOTFS}/mnt/host-uv-cache
 
