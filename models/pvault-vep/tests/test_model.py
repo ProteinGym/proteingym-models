@@ -470,6 +470,7 @@ def test_end_to_end_scoring_subs_indels_and_modalities() -> None:
     deletion = _WT[:10] + _WT[12:]
     gap_encoded_del = _WT[:10] + "--" + _WT[12:]
     insertion = _WT[:10] + "GG" + _WT[10:]
+    compound_indel = _WT[:5] + "V" + _WT[6:15] + _WT[18:25] + "GG" + _WT[25:]
 
     # 1. Pure substitution batch (including WT + duplicate row)
     m_dual = PvaultVepModel(
@@ -492,13 +493,21 @@ def test_end_to_end_scoring_subs_indels_and_modalities() -> None:
         _require_score(scored_subs[3]), rel=1e-6, abs=1e-6
     )
 
-    # 2. Mixed sub + indel batch (including gap-encoded deletion parity)
+    # 2. Mixed sub + indel batch (including gap-encoded deletion parity & compound multi-edit indel)
     mixed_instances = [
         SystemInstance([EntityInstance(rep=s)])
-        for s in [_WT, single_sub, multi_sub, deletion, gap_encoded_del, insertion]
+        for s in [
+            _WT,
+            single_sub,
+            multi_sub,
+            deletion,
+            gap_encoded_del,
+            insertion,
+            compound_indel,
+        ]
     ]
     scored_mixed = m_dual.score(mixed_instances)
-    assert len(scored_mixed) == 6
+    assert len(scored_mixed) == 7
     assert _require_score(scored_mixed[0]) == pytest.approx(0.0, abs=1e-9)
     assert _require_score(scored_mixed[1]) == pytest.approx(
         sub1_score, rel=1e-5, abs=1e-5
@@ -510,6 +519,7 @@ def test_end_to_end_scoring_subs_indels_and_modalities() -> None:
         _require_score(scored_mixed[4]), rel=1e-6, abs=1e-6
     )
     _require_score(scored_mixed[5])
+    _require_score(scored_mixed[6])
 
     # 3. 3D-only and MSA-only modality fallback
     m_3d = PvaultVepModel(

@@ -1,24 +1,24 @@
 FROM python:3.12-slim-bookworm
 
 ARG TARGETARCH
-ARG PVAULT_VERSION=v0.1.0
+ARG PVAULT_VERSION=v0.2.0
 ARG HF_MODEL_REV=d339a27c88649a1f2c09e924684015260eae977a
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Fetch and SHA-256 verify the static musl pvault v0.1.0 binary at build time
+# Fetch and SHA-256 verify the static musl pvault v0.2.0 binary at build time
 # while preserving its AGPL-3.0-or-later LICENSE and NOTICE.md inside the image
 RUN set -eu; \
     ARCH="${TARGETARCH:-$(uname -m)}"; \
     case "${ARCH}" in \
       amd64|x86_64) \
         TARGET="x86_64-unknown-linux-musl"; \
-        EXPECTED_SHA="ea08be2b59bec48d1e80ac0a9492fc55acf3e7288f5e1605043e4e086203af2a" ;; \
+        EXPECTED_SHA="2abeb215dfee1ce3d78c13195a6094f920c94efe2a344544a4d989f72a750383" ;; \
       arm64|aarch64) \
         TARGET="aarch64-unknown-linux-musl"; \
-        EXPECTED_SHA="c6bf147813fd242a2bb480fd0e08ef8364f6edd819dde6ae609a25cb76cc8019" ;; \
+        EXPECTED_SHA="46d5b5fefbc756f66fa69d18405a5a62ce776288c8ae993836d5f71dd698eeeb" ;; \
       *) echo "Unsupported architecture=${ARCH}" >&2; exit 1 ;; \
     esac; \
     TAR="pvault-${PVAULT_VERSION}-${TARGET}.tar.gz"; \

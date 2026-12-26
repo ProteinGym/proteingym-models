@@ -36,17 +36,17 @@ hyper_parameters:
 Zero-shot protein variant effect predictor combining 3D structure and MSA evolutionary signals in a compact (~21 MiB), CPU-only Rust model.
 
 This model wraps [pvault-VEP](https://github.com/Rexceltech/pvault)
-(`pvault v0.1.0`), a factorized dual-tower Potts and Hopfield model with no GPU,
+(`pvault v0.2.0`), a factorized dual-tower Potts and Hopfield model with no GPU,
 PyTorch, or ONNX runtime dependencies. From a single deterministic pass on the
 wild-type target, it scores single substitutions, multi-mutants, deletions,
-insertions, and truncations on one calibrated scale (`WT = 0.0`, higher = more
+insertions, compound multi-edit indels, and truncations on one calibrated scale (`WT = 0.0`, higher = more
 fit/tolerated). When both an MSA and a 3D structure are available,
 `modality="auto"` fuses both towers; when only one modality is present, it falls
 back cleanly to 3D-only or MSA-only scoring. It also supports cropped domain
 MSAs and long proteins (`L > 2048`).
 
 For full methodological details and evaluations, see the
-[upstream model card](https://github.com/Rexceltech/pvault/blob/v0.1.0/docs/pvvep-model-card.md).
+[upstream model card](https://github.com/Rexceltech/pvault/blob/v0.2.0/docs/pvvep-model-card.md).
 
 ## Architecture
 
@@ -66,9 +66,11 @@ For full methodological details and evaluations, see the
   fitted to experimental DMS or clinical data.
 - **Unified substitution and indel scoring:** Evaluates multi-mutants
   analytically under the fused Potts + Hopfield Hamiltonian and scores
-  deletions/insertions on the same normalized scale via Profile-HMM Forward
-  register-shift marginalization paired with a physics-based 3D structural indel
-  potential.
+  deletions, insertions, and compound multi-edit variants on the same physical
+  scale via banded global affine-gap Gotoh decomposition (exact `M × M − M × D + D × D`
+  Potts couplings), exact Durbin uniform-background deletion log-odds,
+  Profile-HMM Forward register-shift marginalization, and a physics-based 3D
+  structural indel potential.
 - **Hardware requirements:** Pure CPU (~21 MiB `mmap`-backed weights). Requires
   `x86-64-v3` (AVX2/FMA) on Linux `amd64` or `ARMv8-A` + NEON on Linux `arm64`.
 
@@ -92,8 +94,8 @@ container runs fully offline (`docker run --network none`).
 | `GET` | `https://deb.debian.org` *(Debian Bookworm apt)* | Install `curl` and `ca-certificates` at build time. |
 | `GET` | `ghcr.io/astral-sh/uv:0.13.8` | Pinned `uv` `0.13.8` package manager (`Dockerfile`). |
 | `GET` | `https://astral.sh/uv/0.13.8/install.sh` | Pinned `uv` `0.13.8` installer script (`Singularity.def`; fetches `uv` archive from `https://github.com/astral-sh/uv/releases/download/0.13.8/*`). |
-| `GET` | `https://github.com/Rexceltech/pvault/releases/download/v0.1.0/pvault-v0.1.0-x86_64-unknown-linux-musl.tar.gz` | Static Linux `amd64` `musl` `pvault v0.1.0` binary + `LICENSE` & `NOTICE.md` (`SHA-256: ea08be2b59bec48d1e80ac0a9492fc55acf3e7288f5e1605043e4e086203af2a`). |
-| `GET` | `https://github.com/Rexceltech/pvault/releases/download/v0.1.0/pvault-v0.1.0-aarch64-unknown-linux-musl.tar.gz` | Static Linux `arm64` `musl` `pvault v0.1.0` binary + `LICENSE` & `NOTICE.md` (`SHA-256: c6bf147813fd242a2bb480fd0e08ef8364f6edd819dde6ae609a25cb76cc8019`). |
+| `GET` | `https://github.com/Rexceltech/pvault/releases/download/v0.2.0/pvault-v0.2.0-x86_64-unknown-linux-musl.tar.gz` | Static Linux `amd64` `musl` `pvault v0.2.0` binary + `LICENSE` & `NOTICE.md` (`SHA-256: 2abeb215dfee1ce3d78c13195a6094f920c94efe2a344544a4d989f72a750383`). |
+| `GET` | `https://github.com/Rexceltech/pvault/releases/download/v0.2.0/pvault-v0.2.0-aarch64-unknown-linux-musl.tar.gz` | Static Linux `arm64` `musl` `pvault v0.2.0` binary + `LICENSE` & `NOTICE.md` (`SHA-256: 46d5b5fefbc756f66fa69d18405a5a62ce776288c8ae993836d5f71dd698eeeb`). |
 | `GET` | `https://huggingface.co/Rexceltech/pvault-models/resolve/d339a27c88649a1f2c09e924684015260eae977a/pvvep08_v82_poe_c2_fold1.pvvep` | Pinned pre-trained `pvault-VEP` weights (`22,309,248 B`, `SHA-256: 4bc595822dd02e2f2ff6b096299f806257601e40c3ee50da25c2eff61269299b`). |
 | `GET` | `https://pypi.org/simple`, `https://files.pythonhosted.org` | Pinned Python dependencies via `uv sync --frozen --no-cache` (`proteingym-base==0.2.0`, `evedesign[proteingym]==0.0.8`). |
 
@@ -101,7 +103,7 @@ container runs fully offline (`docker run --network none`).
 
 - **Wrapper code (`models/pvault-vep/`):** MIT License (see `LICENSE`).
 - **`pvault` binary & source code (`Rexceltech/pvault`):**
-  [`AGPL-3.0-or-later`](https://github.com/Rexceltech/pvault/blob/v0.1.0/LICENSE);
+  [`AGPL-3.0-or-later`](https://github.com/Rexceltech/pvault/blob/v0.2.0/LICENSE);
   commercial dual licensing available via RexCelTech (`support@rexceltech.com`).
 - **Pre-trained model weights (`pvvep08_v82_poe_c2_fold1.pvvep`):**
   [`CC-BY-NC-4.0`](https://creativecommons.org/licenses/by-nc/4.0/) (see
@@ -116,8 +118,8 @@ All license and attribution notices are preserved inside the container image at
 ## Citation
 
 Archived Zenodo software record: Concept DOI
-[`10.5281/zenodo.25201269`](https://doi.org/10.5281/zenodo.25201269) (`v0.1.0`
-version DOI [`10.5281/zenodo.25425692`](https://doi.org/10.5281/zenodo.25425692)).
+[`10.5281/zenodo.25201269`](https://doi.org/10.5281/zenodo.25201269) (`v0.2.0`
+version DOI [`10.5281/zenodo.25665005`](https://doi.org/10.5281/zenodo.25665005)).
 
 ```bibtex
 @software{heffern_2026_pvault,
@@ -125,7 +127,7 @@ version DOI [`10.5281/zenodo.25425692`](https://doi.org/10.5281/zenodo.25425692)
   title        = {{pvault: Zero-Copy Referential Proteome \& 3D Structure Engine}},
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {0.1.0},
+  version      = {0.2.0},
   doi          = {10.5281/zenodo.25201269},
   url          = {https://doi.org/10.5281/zenodo.25201269}
 }

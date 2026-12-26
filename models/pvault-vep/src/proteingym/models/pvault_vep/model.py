@@ -262,7 +262,7 @@ class PvaultVepModel(BaseModel, Scorer):
     name: str = "pvault-vep"
     citations: ClassVar[list[str]] = [
         "10.5281/zenodo.25201269",
-        "10.5281/zenodo.25425692",
+        "10.5281/zenodo.25665005",
     ]
 
     requires_target: bool = True
