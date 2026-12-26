@@ -106,6 +106,9 @@ The image loads the native Transformers implementation with remote code disabled
   `https://ghcr.io/v2/astral-sh/uv/*`, including their public token endpoints
   `https://auth.docker.io/token`, `https://ghcr.io/token` and registry blob
   redirects, for the Python base image and uv executable.
+- On Linux arm64 only, GET `https://deb.debian.org/debian/*` and
+  `https://deb.debian.org/debian-security/*` for the C compiler, headers and
+  dependencies required to build biotraj from source.
 - GET/HEAD `https://pypi.org/simple/*`, `https://files.pythonhosted.org/*`,
   `https://download.pytorch.org/whl/cpu/*` and
   `https://download-r2.pytorch.org/whl/cpu/*` for the locked environment,
