@@ -1,4 +1,4 @@
-"""AMK v4 rank-Gaussian readout for the ProteinGym supervised runner."""
+"""VarCadence rank-Gaussian readout for the ProteinGym supervised runner."""
 
 from dataclasses import dataclass
 
@@ -11,10 +11,10 @@ from scipy.stats import rankdata
 @dataclass
 class Features:
     main: np.ndarray
-    side: np.ndarray
+    llr: np.ndarray
 
     def take(self, rows):
-        return Features(self.main[rows], self.side[rows])
+        return Features(self.main[rows], self.llr[rows])
 
 
 def _normal_scores(labels):
@@ -28,25 +28,26 @@ def _normal_scores(labels):
 def _blocks(x, device):
     if (
         x.main.ndim != 2
-        or x.side.ndim != 2
-        or len(x.main) != len(x.side)
+        or x.llr.ndim != 2
+        or len(x.main) != len(x.llr)
         or not x.main.shape[1]
-        or not x.side.shape[1]
+        or x.llr.shape[1] != 1
     ):
-        raise ValueError("Expected two feature matrices with matching rows")
-    if not np.isfinite(x.main).all() or not np.isfinite(x.side).all():
+        raise ValueError("Expected matching rows of embeddings and one LLR column")
+    if not np.isfinite(x.main).all() or not np.isfinite(x.llr).all():
         raise ValueError("Expected finite features")
     return tuple(
-        torch.as_tensor(a, dtype=torch.float32, device=device) for a in (x.main, x.side)
+        torch.as_tensor(a, dtype=torch.float32, device=device) for a in (x.main, x.llr)
     )
 
 
 def _kernel(left, right):
-    # Keep the original divisor after dropping both residue identity terms.
+    # Preserve the original LLR bandwidth even though it is now a single column.
+    widths = (left[0].shape[1], 9)
     result = None
-    for x, y in zip(left, right, strict=True):
+    for x, y, width in zip(left, right, widths, strict=True):
         d = x.square().sum(1)[:, None] + y.square().sum(1)[None, :] - 2 * (x @ y.T)
-        block = d.clamp_min_(0).mul_(-0.5 / x.shape[1]).exp_()
+        block = d.clamp_min_(0).mul_(-0.5 / width).exp_()
         result = block if result is None else result + block
     return result * 0.25
 

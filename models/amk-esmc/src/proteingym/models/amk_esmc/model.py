@@ -1,4 +1,4 @@
-"""Supervised AMK v4 with a frozen ESM-C backbone for ProteinGym."""
+"""VarCadence single-sequence regressor for ProteinGym."""
 
 from typing import Self, Sequence
 
@@ -14,7 +14,7 @@ from .kernel import Readout
 class AMKESMC(SupervisedBaseModel, Scorer):
     """Fit one sequence kernel using only the labels passed to build."""
 
-    name = "amk-esmc"
+    name = "varcadence"
     citations = [
         "https://github.com/CytoLex/AAKG-M",
         "https://biohub.ai/papers/esm_protein.pdf",
@@ -28,7 +28,7 @@ class AMKESMC(SupervisedBaseModel, Scorer):
     supports_cpu_parallel = False
     supports_gpu_parallel = False
     required_entity_attributes = []
-    optional_entity_attributes = ["sequences"]
+    optional_entity_attributes = []
 
     def __init__(
         self,
@@ -56,11 +56,11 @@ class AMKESMC(SupervisedBaseModel, Scorer):
     @classmethod
     def can_model(cls, system: System, data=None) -> tuple[bool, str]:
         if len(system) != 1 or system[0].type != "protein":
-            return False, "AMK requires one protein"
+            return False, "VarCadence requires one protein"
         if not system[0].defined_sequence() or not len(system[0].rep):
             return False, "A nonempty reference sequence is required"
         if data is None or len(data.names) != 1:
-            return False, "AMK requires one target column"
+            return False, "VarCadence requires one target column"
         return True, ""
 
     def build(
@@ -79,9 +79,7 @@ class AMKESMC(SupervisedBaseModel, Scorer):
         sequences = ["".join(item[0].rep) for item in instances]
         if self.encoder is None:
             self.encoder = Encoder(self.model_dir_path, self.device, self.batch_size)
-        msa = system[0].sequences
-        rows = [] if msa is None else [s.seq for s in msa.seqs]
-        self.encoder.set_reference("".join(system[0].rep), rows)
+        self.encoder.set_reference("".join(system[0].rep))
         x = self.encoder.encode(sequences)
         self.readout = Readout(x, labels, device=self.device)
         self._fitted = dict(zip(sequences, self.readout.fitted, strict=True))

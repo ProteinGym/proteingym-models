@@ -1,11 +1,10 @@
-"""Frozen ESM-C features for the sequence kernel of CytoLex AMK."""
+"""Single-sequence features for VarCadence."""
 
 import numpy as np
 import torch
 from transformers import AutoModelForMaskedLM, AutoTokenizer
 
 from .kernel import Features
-from .msa import covariates, profile
 
 
 def _summaries(hidden, positions):
@@ -27,7 +26,7 @@ def _delta(wt, variant, positions):
 
 
 class Encoder:
-    """One local masked LM. No external MSA search or structure inputs."""
+    """Use one local frozen encoder for both feature blocks."""
 
     def __init__(self, model_dir, device, batch_size):
         # Use the native HF ESMC loader as in ProteinGym's esmc model card.
@@ -55,9 +54,8 @@ class Encoder:
         return inputs.to(self.device)
 
     @torch.inference_mode()
-    def set_reference(self, wt, rows):
+    def set_reference(self, wt):
         self.wt = wt
-        self.profile = profile(wt, rows)
         self.inputs = self._tokens([wt])
         self.wt_hidden = self.model.esmc(**self.inputs).last_hidden_state[0, 1:-1]
         self.marginals = {}
@@ -74,26 +72,24 @@ class Encoder:
             logits = self.model(input_ids=ids, attention_mask=mask).logits
             self.marginals.update(zip(sites, logits[row, col].float().cpu().numpy()))
 
-    def _side(self, variant, positions):
-        side = np.zeros(9)
+    def _llr(self, variant, positions):
+        total = 0.0
         for i in positions:
-            a, b = self.wt[i], variant[i]
-            old, new = self.tokenizer.convert_tokens_to_ids([a, b])
+            old, new = self.tokenizer.convert_tokens_to_ids([self.wt[i], variant[i]])
             scores = self.marginals[i]
-            side[0] += scores[new] - scores[old]
-            side[1:] += covariates(self.profile[i], a, b)
-        return side / max(1, len(positions))
+            total += float(scores[new] - scores[old])
+        return total / max(1, len(positions))
 
     @torch.inference_mode()
     def encode(self, sequences):
         if any(len(seq) != len(self.wt) for seq in sequences):
-            raise ValueError("AMK requires fixed-length sequences")
+            raise ValueError("VarCadence requires fixed-length sequences")
         changes = [
             [i for i, (a, b) in enumerate(zip(self.wt, seq)) if a != b]
             for seq in sequences
         ]
         self._masked_logits({i for sites in changes for i in sites})
-        main, side = [], []
+        main, llr = [], []
         for start in range(0, len(sequences), self.batch_size):
             batch = sequences[start : start + self.batch_size]
             states = self.model.esmc(**self._tokens(batch)).last_hidden_state[:, 1:-1]
@@ -101,8 +97,8 @@ class Encoder:
                 sites = changes[start + j]
                 hidden = states[j] if sites else self.wt_hidden
                 main.append(_delta(self.wt_hidden, hidden, sites))
-                side.append(self._side(seq, sites))
+                llr.append(self._llr(seq, sites))
         return Features(
             np.stack(main),
-            np.stack(side).astype(np.float32),
+            np.asarray(llr, dtype=np.float32)[:, None],
         )

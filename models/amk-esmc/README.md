@@ -1,5 +1,5 @@
 ---
-name: amk-esmc
+name: varcadence
 model_class: "proteingym.models.amk_esmc.model:AMKESMC"
 tags: ["supervised"]
 family: pLM
@@ -10,38 +10,31 @@ hyper_parameters:
     batch_size: 8
 ---
 
-# AMK v4 with one ESM-C backbone
+# VarCadence
 
-AMK-ESMC fits a supervised rank regressor to one assay at a time. It adapts
-[CytoLex AMK](https://github.com/CytoLex/AAKG-M) to the shared ProteinGym
-runner. A frozen [ESM-C 600M](https://huggingface.co/biohub/ESMC-600M) is
-the only learned feature extractor. Alignment statistics come from the
-dataset. The model uses no structure, external search, cached predictions,
-precomputed embeddings or training labels from other assays.
+VarCadence ranks fixed-length protein variants within one supervised assay.
+It adapts the rank-Gaussian readout of [CytoLex AMK](https://github.com/CytoLex/AAKG-M)
+to the shared ProteinGym runner. A frozen [ESM-C 600M](https://huggingface.co/biohub/ESMC-600M)
+provides both representations and masked log-likelihood ratios (LLRs).
+The model reads only the reference, each individual sequence and the
+training labels. It does not request or use alignments, structures,
+external searches, precomputed embeddings or labels from other assays.
 
 ## What this comparison measures
 
-Can a frozen encoder support a supervised ranking when the readout uses
-only the ordering of training responses? A linear fit to the masked
-log-likelihood ratio (LLR) provides a baseline. Kernel ridge regression
-then fits its residuals. Separate kernels let a small set of alignment
-covariates contribute alongside a high-dimensional embedding.
-The output is a ranking score. Its numerical scale carries no assay units.
+How much can a supervised readout learn from the ordering of assay
+responses using single-sequence information alone? A linear fit to a
+scalar LLR gives the trend. Kernel ridge regression models its residuals
+with two separate similarities. The output is a ranking score without
+assay units.
 
-For each substitution, the main block concatenates reference, variant and
-difference vectors at three resolutions (whole sequence, changed site and a
-window of radius eight clipped at the sequence ends). The side block contains
-a masked log-likelihood ratio and eight alignment statistics. The latter are
-four log frequency ratios with pseudocount masses 1, 4, 16 and 64, the log of
-one plus the effective sample size, coverage, gap fraction and entropy. We use
-[Henikoff sequence weights](https://pubmed.ncbi.nlm.nih.gov/7966282/) and a
-per-column Kish effective sample size. A missing alignment, an ambiguous
-reference placement or an uncovered site gives zero alignment covariates.
-
-For multiple substitutions the wrapper averages site summaries, window
-summaries and side features over changed positions. The unedited reference
-uses the whole-sequence mean in place of site and window summaries and a
-zero side vector. The model requires fixed-length sequences.
+The embedding block concatenates reference, variant and difference vectors
+at three resolutions (whole sequence, changed site and a window of radius
+eight clipped at the sequence ends). The other block is a single LLR from
+the same frozen encoder. For multiple substitutions, the model averages
+site summaries, window summaries and LLRs over changed positions. The
+unedited reference uses the whole-sequence mean for the site and window
+summaries and has LLR zero.
 
 ## Training and reproducibility
 
@@ -56,11 +49,18 @@ LLR is constant.
 
 Standardize every column of each block using the training mean and
 population standard deviation. A constant training column contributes
-zero even if it varies at test time. A block of width d contributes
-G(x, y) = exp(−||x−y||² / (2d)). The readout follows the
-[identity ablation](https://github.com/CytoLex/AAKG-M/blob/main/kdd/MEAN_ARMS_AND_INDICATOR_RESULT.md).
-It drops both residue identity indicators while keeping the original
-divisor, K = (G_embedding + G_side) / 4. Solve (K + 0.1 I) α = residual
+zero even if it varies at test time. For standardized embedding vectors
+x and y of width d and standardized scalar LLRs u and v, use
+
+    G_embedding = exp(−||x − y||² / (2d))
+    G_llr       = exp(−(u − v)² / 18)
+    K           = (G_embedding + G_llr) / 4
+
+The fixed divisor 9 in the LLR distance preserves the bandwidth of the
+original nine-coordinate block with its other eight coordinates held at
+zero. The implementation stores only the scalar. The factor 1/4 follows
+the [identity ablation](https://github.com/CytoLex/AAKG-M/blob/main/kdd/MEAN_ARMS_AND_INDICATOR_RESULT.md).
+Solve (K + 0.1 I) α = residual
 using a double-precision Cholesky factorization. Add the test kernel
 times α to the fitted linear baseline. The backbone uses float32 inference.
 The fit is deterministic for fixed inputs and row order. No pretrained
@@ -97,8 +97,8 @@ docker run --rm --network none \
 ## Credit and licensing
 
 The wrapper and tests use the repository's MIT license. The implementation
-adapts the rank-Gaussian readout from CytoLex AMK v4 and the two sequence
-blocks from its published ablation. The [ESM-C authors](https://biohub.ai/papers/esm_protein.pdf)
+adapts the rank-Gaussian readout from CytoLex AMK v4 using only
+single-sequence features. The [ESM-C authors](https://biohub.ai/papers/esm_protein.pdf)
 provide the frozen backbone and tokenizer. The [model card](https://huggingface.co/biohub/ESMC-600M)
 lists MIT and additional terms, including [third-party notices](https://github.com/Biohub/esm/blob/main/THIRD_PARTY_NOTICE.md)
 and the [Biohub Acceptable Use Policy](https://biohub.org/acceptable-use-policy/).
