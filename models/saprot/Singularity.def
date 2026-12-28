@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # build-essential only for triton's runtime C-wrapper JIT
@@ -30,6 +30,8 @@ From: python:3.12-slim-bookworm
     done
     curl -fL https://github.com/steineggerlab/foldseek/releases/download/10-941cd33/foldseek-linux-avx2.tar.gz \
         | tar -xz -C /opt/program/bin --strip-components=2 foldseek/bin/foldseek
+    curl -fL https://raw.githubusercontent.com/steineggerlab/foldseek/10-941cd33/LICENSE.md \
+        -o /opt/program/bin/FOLDSEEK_LICENSE.md
     chmod 755 /opt/program/bin/foldseek
     /opt/program/bin/foldseek version
 

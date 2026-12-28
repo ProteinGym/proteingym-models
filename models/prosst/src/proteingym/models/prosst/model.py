@@ -2,6 +2,8 @@
 Wrapper class around ProSST (https://github.com/ai4protein/ProSST)
 """
 import io
+import os
+import sys
 import warnings
 from pathlib import Path
 from typing import Any, Self, Sequence
@@ -22,31 +24,46 @@ from evedesign.system import Entity, System, SystemInstance
 from evedesign.types import StatusCallback
 from evedesign.utils import ensure_sequence, status_done, status_start
 
+def _resolve_upstream_dir() -> Path:
+    """Resolve the cloned upstream ProSST repository directory.
+
+    Returns:
+        Path to the upstream ProSST checkout from ``PROSST_UPSTREAM_DIR`` or
+        the default container path ``/opt/program/upstream/ProSST``.
+    """
+    return Path(
+        os.environ.get("PROSST_UPSTREAM_DIR", "/opt/program/upstream/ProSST")
+    )
+
+
+_UPSTREAM_DIR = _resolve_upstream_dir()
+if _UPSTREAM_DIR.is_dir() and str(_UPSTREAM_DIR) not in sys.path:
+    sys.path.insert(0, str(_UPSTREAM_DIR))
+
 try:
     import biotite.structure as struc
     import biotite.structure.io.pdb as biotite_pdb
 
-    # biotite >=1.x renamed filter_backbone, which vendored data_utils imports
+    # biotite >=1.x renamed filter_backbone, which upstream data_utils imports.
     if not hasattr(struc, "filter_backbone"):
         struc.filter_backbone = struc.filter_peptide_backbone
 
     import joblib
     import torch
     import torch.nn.functional as F
+    from prosst.structure.build_graph import generate_graph
+    from prosst.structure.build_subgraph import generate_pos_subgraph
+    from prosst.structure.encoder.gvp import AutoGraphEncoder
+    from prosst.structure.utils.data_utils import convert_graph
     from torch_geometric.data import Batch
     from torch_scatter import scatter_mean
     from transformers import AutoModelForMaskedLM, AutoTokenizer
-
-    from .structure.build_graph import generate_graph
-    from .structure.build_subgraph import generate_pos_subgraph
-    from .structure.encoder.gvp import AutoGraphEncoder
-    from .structure.utils.data_utils import convert_graph
 
     IMPORT_AVAILABLE = True
 except ImportError:
     IMPORT_AVAILABLE = False
 
-STATIC_DIR = Path(__file__).parent / "structure" / "static"
+STATIC_DIR = _UPSTREAM_DIR / "prosst" / "structure" / "static"
 STRUCTURE_VOCAB_SIZES = (20, 64, 128, 512, 1024, 2048, 4096)
 
 # ss_input_ids layout used by upstream's tokenize_structure_sequence():
@@ -264,8 +281,9 @@ class ProSST(BaseModel, Scorer, MutationScorer, ConditionalMutationScorer):
         """
         if not self.available:
             raise ImportError(
-                "torch/transformers/torch_geometric/biotite dependencies could not "
-                "be imported. Install them to use this model."
+                "torch/transformers/torch_geometric/biotite dependencies or "
+                "upstream ProSST checkout (PROSST_UPSTREAM_DIR) could not be "
+                "imported."
             )
 
         if structure_vocab_size is None:

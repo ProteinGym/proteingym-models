@@ -59,3 +59,9 @@ refer to the [accompanying paper](https://proceedings.mlr.press/v139/rao21a.html
 | Checkpoint name | Num layers | Num parameters |
 |------------------------------|----|----------|
 | esm_msa1b_t12_100M_UR50S | 12 | 100M |
+
+## License
+
+The wrapper in `src/`, Meta's
+[fair-esm](https://github.com/facebookresearch/esm) package, and the baked
+`esm_msa1b_t12_100M_UR50S` checkpoints are MIT-licensed (see `LICENSE`).

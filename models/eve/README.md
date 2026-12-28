@@ -86,3 +86,10 @@ processing, sequence re-weighting and VAE training), and scores all variants.
 The Docker/Singularity build fetches Python packages (PyPI, and
 `https://github.com/ProteinGym/proteingym-base.git` via GET) and the `uv`
 binary. Nothing is fetched at `train` time.
+
+## License
+
+The `evedesign` `EVE` wrapper and the vendored
+[OATML-Markslab/EVE](https://github.com/OATML-Markslab/EVE) code are
+MIT-licensed. No pretrained model weights are involved (the VAE is trained per
+MSA).

@@ -67,6 +67,11 @@ directions. Scores indels. Requires a GPU.
 
 ## License
 
-The code is Apache 2.0-licensed (see `LICENSE`, matching upstream `progen3`).
-The [ProGen3 weights](https://huggingface.co/Profluent-Bio) are under
-CC BY-NC-SA 4.0, non-commercial use only.
+The wrapper in `src/` is MIT-licensed. Upstream
+[Profluent-AI/progen3](https://github.com/Profluent-AI/progen3) and the vendored
+`megablocks-0.7.0` package (with a CUDA 13 compatibility modification noted in
+`vendor/megablocks-0.7.0/csrc/cumsum.h`) are licensed under the Apache License
+2.0 (see `LICENSE`). The [ProGen3 weights](https://huggingface.co/Profluent-Bio)
+are licensed under **CC-BY-NC-SA 4.0** (non-commercial use only; see
+`MODEL_LICENSE`). Built container images containing these checkpoints should be
+used and redistributed only under CC-BY-NC-SA 4.0 terms.

@@ -16,6 +16,16 @@ COPY src/ src/
 
 RUN uv sync --no-cache
 
+# Fetch unmodified upstream ProtSSN code at pinned commit (CC-BY-NC-ND-4.0)
+RUN mkdir -p /opt/program/upstream/ProtSSN && \
+    git -C /opt/program/upstream/ProtSSN init && \
+    git -C /opt/program/upstream/ProtSSN remote add origin https://github.com/tyang816/ProtSSN.git && \
+    git -C /opt/program/upstream/ProtSSN fetch --depth 1 origin 9da358e2d5b3ac17e4e1874cc70ae17f67ae7b0f && \
+    git -C /opt/program/upstream/ProtSSN checkout FETCH_HEAD && \
+    rm -rf /opt/program/upstream/ProtSSN/.git
+
+ENV PROTSSN_UPSTREAM_DIR=/opt/program/upstream/ProtSSN
+
 # EGNN checkpoint (148M parameters, ~592 MB) plus the normalization statistics
 # for every supported k, so changing c_alpha_max_neighbors needs no rebuild
 RUN mkdir -p /opt/program/data/norm && \

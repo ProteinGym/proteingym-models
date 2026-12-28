@@ -64,5 +64,8 @@ For details on the method, see the [paper](https://doi.org/10.1093/molbev/msz179
 
 ## License
 
-GEMME is released under the MIT license (see `LICENSE`). JET2 and muscle are
-downloaded at build time and are not redistributed in this folder.
+The wrapper and GEMME are released under the MIT license (see `LICENSE`).
+`muscle` 3.8 is public domain, and R/`seqinr` are GPL-2/3. JET2 is downloaded at
+container build time from LCQB and has no explicit open-source redistribution
+license (distributed for academic/scientific use); built container images
+containing JET2 should not be publicly redistributed.

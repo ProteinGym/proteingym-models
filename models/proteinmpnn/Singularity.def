@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # C compiler needed by triton to JIT-compile its CUDA kernels at runtime

@@ -3,9 +3,10 @@ Wrapper class around S3F / S2F (https://github.com/DeepGraphLearning/S3F)
 """
 import io
 import os
-import shutil
-import tempfile
 from pathlib import Path
+import shutil
+import sys
+import tempfile
 from typing import Any, Self, Sequence
 
 import numpy as np
@@ -37,22 +38,37 @@ if "KEOPS_CACHE_FOLDER" not in os.environ and _BAKED_KEOPS_CACHE.is_dir():
                 shutil.copytree(_baked, _host_folder, dirs_exist_ok=True)
     os.environ["KEOPS_CACHE_FOLDER"] = str(_keops_cache)
 
+def _resolve_upstream_dir() -> Path:
+    """Resolve the cloned upstream S3F repository directory.
+
+    Returns:
+        Path to the upstream S3F checkout from ``S3F_UPSTREAM_DIR`` or the
+        default container path ``/opt/program/upstream/S3F``.
+    """
+    return Path(os.environ.get("S3F_UPSTREAM_DIR", "/opt/program/upstream/S3F"))
+
+
+_UPSTREAM_DIR = _resolve_upstream_dir()
+if _UPSTREAM_DIR.is_dir() and str(_UPSTREAM_DIR) not in sys.path:
+    sys.path.insert(0, str(_UPSTREAM_DIR))
+
 try:
+    import argparse
     import biotite.structure.io.pdb as biotite_pdb
     import torch
     from torch.nn import functional as F
 
-    # pre-load to bypass torchdrug's torch_geometric import hack, as upstream does
+    # Pre-load to bypass torchdrug's torch_geometric import hack, as upstream
+    # does.
     import torch_geometric.data  # noqa: F401
     from torchdrug import core, data
 
     # torchdrug torch.load()s the ESM-2 file, whose pickle holds an
-    # argparse.Namespace; allowlist it for torch>=2.6's weights_only default
-    import argparse
+    # argparse.Namespace; allowlist it for torch>=2.6's weights_only default.
     torch.serialization.add_safe_globals([argparse.Namespace])
 
-    from .s3f import dataset as s3f_dataset
-    from .s3f import gvp, model as s3f_model, protein as s3f_protein, surface, task  # noqa: F401
+    from s3f import dataset as s3f_dataset
+    from s3f import gvp, model as s3f_model, protein as s3f_protein, surface, task  # noqa: F401
 
     # Run KeOps on CPU only (its GPU backend needs CUDA headers); the network's
     # kNN gets CUDA tensors on GPU, so run it on CPU copies.
@@ -303,8 +319,9 @@ class S3F(BaseModel, Scorer, MutationScorer, ConditionalMutationScorer):
         """
         if not self.available:
             raise ImportError(
-                "torch/torchdrug/torch_cluster/pykeops dependencies could not be "
-                f"imported ({_IMPORT_ERROR!r}). Install them to use this model."
+                "torch/torchdrug/torch_cluster/pykeops dependencies or "
+                "upstream S3F checkout (S3F_UPSTREAM_DIR) could not be "
+                f"imported ({_IMPORT_ERROR!r})."
             )
         if variant not in _STRUCTURE_MODELS:
             raise ValueError(f"variant must be one of {list(_STRUCTURE_MODELS)}, got {variant!r}")

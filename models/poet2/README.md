@@ -72,19 +72,22 @@ heaviest model in the zoo, and 16384 is both worse and unusable in CI. So this
 is near the measured optimum rather than a memory-forced compromise, and even a
 GPU run has little reason to exceed 8192.
 
-## Licence
+## License
 
-The inference code is Apache-2.0, but **the weights are not**: they are released
-under the PoET Non-Commercial License Agreement, which incorporates
+The inference code is Apache-2.0 (see `LICENSE`), but **the weights are not**:
+they are released under the PoET Non-Commercial License Agreement (see
+`MODEL_LICENSE.md`), which incorporates
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and
-restricts use to non-commercial internal research and education. The licence
-names **benchmarking and performance evaluation as permitted uses**, which is
-what this model is here for. Commercial use — including incorporation into a
-commercial product, providing services for a fee, and *sponsored research* —
-requires a separate written licence from NE47 Bio, Inc. No patent rights are
-granted. The licence is baked into the image at `/opt/program/data/MODEL_LICENSE`
-alongside the checkpoint. The existing [poet](../poet/) model ships
-academic-only weights on comparable terms.
+restricts use to non-commercial internal research and education by
+non-Commercial Entities (non-transferable). The license names **benchmarking and
+performance evaluation as permitted uses**, which is what this model is here
+for. Commercial use — including incorporation into a commercial product,
+providing services for a fee, and *sponsored research* — requires a separate
+written license from NE47 Bio, Inc. No patent rights are granted. The license is
+baked into the image at `/opt/program/data/MODEL_LICENSE` alongside the
+checkpoint; built container images containing the checkpoint should not be
+publicly redistributed. The existing [poet](../poet/) model ships academic-only
+weights on comparable terms.
 
 ## Build-time network access
 

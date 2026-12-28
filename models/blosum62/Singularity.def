@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     apt-get update && apt-get install -y git curl ca-certificates && rm -rf /var/lib/apt/lists/*

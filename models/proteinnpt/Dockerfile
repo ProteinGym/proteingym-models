@@ -11,6 +11,7 @@ WORKDIR /opt/program
 
 # Copy and install dependencies
 COPY README.md README.md
+COPY ESM_LICENSE ESM_LICENSE
 COPY pyproject.toml pyproject.toml
 COPY uv.lock uv.lock
 COPY patch_upstream.py patch_upstream.py

@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md patch_upstream.py \
+    cp -r src/ pyproject.toml uv.lock README.md ESM_LICENSE patch_upstream.py \
         ${SINGULARITY_ROOTFS}/opt/program/
 
 %post

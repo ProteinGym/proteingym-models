@@ -86,4 +86,9 @@ is architectural rather than an artefact. A short run is correspondingly
 under-trained: 100 of the 10000 steps gives a held-out-fold Spearman of +0.385
 on 400 variants of HXK4.
 
-Upstream is MIT licensed.
+## License
+
+The wrapper in `src/` and upstream
+[OATML-Markslab/ProteinNPT](https://github.com/OATML-Markslab/ProteinNPT) are
+MIT-licensed. The baked ESM-2 650M embedder checkpoint
+(`esm2_t33_650M_UR50D.pt`) from Meta is MIT-licensed (see `ESM_LICENSE`).

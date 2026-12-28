@@ -59,6 +59,10 @@ For details on the architecture and training data, see the
 
 ## License
 
-SaProt's code and the `westlake-repl/SaProt_*` checkpoints are released under
-the **MIT license** - see `LICENSE`. Foldseek, included as a separate
-executable, is GPL-3.0.
+The wrapper, SaProt's code, and the `westlake-repl/SaProt_*` checkpoints are
+released under the **MIT license** (see `LICENSE`).
+[Foldseek](https://github.com/steineggerlab/foldseek/releases/tag/10-941cd33)
+(release `10-941cd33`), bundled as a standalone executable at
+`/opt/program/bin/foldseek` alongside its license text
+(`/opt/program/bin/FOLDSEEK_LICENSE.md`), is licensed under **GPL-3.0**; its
+corresponding source code is available at the linked release tag.

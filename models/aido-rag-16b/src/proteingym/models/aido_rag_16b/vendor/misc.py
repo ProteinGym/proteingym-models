@@ -7,8 +7,8 @@
 #      deriving positions from a dms_df of already-known mutants.
 #   2. The breakpoint() footgun on an uncovered position was replaced with a
 #      RuntimeError (breakpoint() would hang forever in a non-interactive job).
-# codebook.pt is vendored alongside this file (binary, ~768KB, [512, 384]
-# float32 tensor) from the same upstream directory.
+# codebook.pt (binary, ~768KB, [512, 384] float32 tensor) is downloaded at
+# container build time from the same upstream directory (not committed in git).
 import os, sys, time, re, random, pickle, copy, gzip, io, configparser, math, shutil, pathlib, tempfile, hashlib, argparse, json, inspect, urllib, collections, subprocess, requests, platform, multiprocessing
 from typing import Dict, Union, Optional, Tuple
 import multiprocessing as mp

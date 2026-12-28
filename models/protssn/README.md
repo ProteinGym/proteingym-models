@@ -76,7 +76,11 @@ For details on the architecture and training data, see the
 
 ## License
 
-ProtSSN's code and checkpoints are licensed **CC-BY-NC-ND-4.0**
-(non-commercial) - see `LICENSE`. The vendored `upstream/` tree is upstream's
-own code under those terms, with the EGNN layers inside it carrying Facebook's
-MIT header.
+The wrapper in `src/` is MIT-licensed. Upstream
+[ProtSSN](https://github.com/tyang816/ProtSSN) (cloned unmodified at container
+build time rather than vendored in this repository) and its EGNN checkpoints and
+normalization statistics are licensed **CC-BY-NC-ND-4.0** (non-commercial, no
+derivatives; see `LICENSE`), with its internal EGNN layers carrying Meta's MIT
+header. The ESM-2 650M backbone (fetched from Hugging Face Hub on first use) is
+MIT-licensed. Built container images containing ProtSSN code and checkpoints
+should not be publicly redistributed.

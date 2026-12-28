@@ -77,3 +77,10 @@ reweighting (`theta`, or precomputed weights on the input) govern the
 statistical quality of the fit; `max_gap_fraction` controls which alignment
 columns are modelled at all. `iterations` and `independent_model` trade fit
 quality/runtime against a simpler, couplings-free baseline.
+
+## License
+
+The `evedesign` `EVcouplingsPLM` wrapper,
+[EVcouplings](https://github.com/debbiemarkslab/EVcouplings), and
+[plmc](https://github.com/debbiemarkslab/plmc) are MIT-licensed. No pretrained
+model weights are involved.

@@ -43,8 +43,9 @@ over the special tokens too and shifts every score, so the wrapper factors it
 into `canonical_log_likelihood`, which the unit tests cover directly.
 
 The wrapper vendors upstream's `modeling_progen.py`, `configuration_progen.py`
-and `tokenizer.json` (BSD-3-Clause, from
-[salesforce/progen](https://github.com/salesforce/progen)) rather than depending
+(Apache License 2.0, adapted from EleutherAI and HuggingFace), and
+`tokenizer.json` (BSD-3-Clause) from
+[salesforce/progen](https://github.com/salesforce/progen) rather than depending
 on the community HuggingFace mirrors: those advertise a "slightly modified
 configuration and forward pass" and drop the `mp_num` argument that controls how
 the fused QKV projection is reshaped, which could change scores. Their configs
@@ -62,3 +63,11 @@ verified here, and a reference baseline is the wrong place to guess.
 `progen2-small` is baked into the image. A larger checkpoint means changing both
 the recipe's download and `model_dir_path`; note `n_positions` is 1024, so
 targets longer than 1022 residues cannot be scored by any of them.
+
+## License
+
+The wrapper in `src/` is MIT-licensed. Upstream
+[salesforce/progen](https://github.com/salesforce/progen), `tokenizer.json`, and
+the ProGen2 checkpoints are licensed under the BSD-3-Clause license (see
+`LICENSE`). The vendored `modeling_progen.py` and `configuration_progen.py`
+files are licensed under the Apache License 2.0 (see `APACHE_LICENSE`).

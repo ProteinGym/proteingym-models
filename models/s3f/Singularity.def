@@ -3,7 +3,7 @@ From: python:3.12-slim-bookworm
 
 %setup
     mkdir -p ${SINGULARITY_ROOTFS}/opt/program
-    cp -r src/ pyproject.toml uv.lock README.md ${SINGULARITY_ROOTFS}/opt/program/
+    cp -r src/ pyproject.toml uv.lock README.md LICENSE ${SINGULARITY_ROOTFS}/opt/program/
 
 %post
     # build-essential: KeOps JIT-compiles its CPU kernels with g++.
@@ -23,6 +23,14 @@ From: python:3.12-slim-bookworm
     # the benchmark binds a host directory here for predictions;
     # apptainer cannot create a missing bind target inside the image
     mkdir -p /opt/program/output
+    # Fetch unmodified upstream S3F code at pinned commit
+    mkdir -p /opt/program/upstream/S3F
+    git -C /opt/program/upstream/S3F init
+    git -C /opt/program/upstream/S3F remote add origin https://github.com/DeepGraphLearning/S3F.git
+    git -C /opt/program/upstream/S3F fetch --depth 1 origin 2efab6adfb27b8b36f99059a355125ce181fdaf0
+    git -C /opt/program/upstream/S3F checkout FETCH_HEAD
+    rm -rf /opt/program/upstream/S3F/.git
+
     # ESM-2-650M weights + S3F checkpoint (Zenodo record 14257708)
     mkdir -p /opt/program/data/esm-model-weights
     curl -fL https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t33_650M_UR50D.pt \
@@ -33,10 +41,10 @@ From: python:3.12-slim-bookworm
     # pre-compile CPU KeOps kernels into a cache model.py copies at runtime
     export KEOPS_CACHE_FOLDER=/opt/program/keops_cache
     export S3F_DATA_DIR=/opt/program/data
+    export S3F_UPSTREAM_DIR=/opt/program/upstream/S3F
     uv run --no-sync python -W ignore - <<'PYEOF'
 import torch
 import torch_geometric.data
-from proteingym.models.s3f.s3f import dataset, gvp, model, protein, surface, task
 from proteingym.models.s3f import model as m
 assert m.IMPORT_AVAILABLE, m._IMPORT_ERROR
 torch.manual_seed(0)
@@ -55,6 +63,7 @@ PYEOF
 %environment
     export PATH="/opt/program/.venv/bin:$PATH"
     export S3F_DATA_DIR=/opt/program/data
+    export S3F_UPSTREAM_DIR=/opt/program/upstream/S3F
 
 %runscript
     cd /opt/program
