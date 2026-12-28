@@ -12,21 +12,23 @@ hyper_parameters:
 
 # VarCadence
 
-VarCadence ranks fixed-length protein variants within one supervised assay.
-It adapts the rank-Gaussian readout of [CytoLex AMK](https://github.com/CytoLex/AAKG-M)
-to the shared ProteinGym runner. A frozen [ESM-C 600M](https://huggingface.co/biohub/ESMC-600M)
-provides both representations and masked log-likelihood ratios (LLRs).
+VarCadence is a single-backbone model for ranking fixed-length protein
+variants within an assay. It adapts the rank-Gaussian readout of
+[CytoLex AMK](https://github.com/CytoLex/AAKG-M) to the shared ProteinGym
+runner. One frozen [ESM-C 600M](https://huggingface.co/biohub/ESMC-600M)
+encoder supplies both embeddings and masked log-likelihood ratios (LLRs).
 The model reads only the reference, each individual sequence and the
 training labels. It does not request or use alignments, structures,
 external searches, precomputed embeddings or labels from other assays.
 
 ## What this comparison measures
 
-How much can a supervised readout learn from the ordering of assay
-responses using single-sequence information alone? A linear fit to a
-scalar LLR gives the trend. Kernel ridge regression models its residuals
-with two separate similarities. The output is a ranking score without
-assay units.
+VarCadence asks how well a single encoder can capture the ordering of
+assay responses. A supervised readout fits the linear trend in normalized rank
+as a function of the LLR. It then uses kernel ridge regression to
+model the residuals using embeddings and LLRs from that same encoder.
+The readout produces one score per variant without combining
+predictions from different models.
 
 The embedding block concatenates reference, variant and difference vectors
 at three resolutions (whole sequence, changed site and a window of radius
@@ -58,8 +60,12 @@ x and y of width d and standardized scalar LLRs u and v, use
 
 The fixed divisor 9 in the LLR distance preserves the bandwidth of the
 original nine-coordinate block with its other eight coordinates held at
-zero. The implementation stores only the scalar. The factor 1/4 follows
-the [identity ablation](https://github.com/CytoLex/AAKG-M/blob/main/kdd/MEAN_ARMS_AND_INDICATOR_RESULT.md).
+zero. The implementation stores only the scalar. We retained the factor
+1/4 to match the kernel scale of the cached single-sequence reference.
+The [earlier ablation](https://github.com/CytoLex/AAKG-M/blob/main/kdd/MEAN_ARMS_AND_INDICATOR_RESULT.md)
+studied the effect of removing identity indicators. VarCadence omits
+those indicators.
+
 Solve (K + 0.1 I) α = residual
 using a double-precision Cholesky factorization. Add the test kernel
 times α to the fitted linear baseline. The backbone uses float32 inference.
