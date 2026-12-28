@@ -23,6 +23,7 @@ RUN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 .venv/bin/hf download biohub/ESMC-600M \
     --local-dir data/esmc-600m
 
 COPY README.md ./
+COPY LICENSE ESMC_LICENSE APACHE_LICENSE THIRD_PARTY_NOTICE.md ./
 COPY src/ src/
 RUN uv sync --locked --no-cache --no-dev --no-editable && mkdir -p output
 ENV HF_HUB_OFFLINE=1 UV_OFFLINE=1 UV_NO_SYNC=1

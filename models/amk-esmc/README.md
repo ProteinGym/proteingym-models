@@ -21,14 +21,26 @@ The model reads only the reference, each individual sequence and the
 training labels. It does not request or use alignments, structures,
 external searches, precomputed embeddings or labels from other assays.
 
-## What this comparison measures
+## What VarCadence tests
 
-VarCadence asks how well a single encoder can capture the ordering of
-assay responses. A supervised readout fits the linear trend in normalized rank
-as a function of the LLR. It then uses kernel ridge regression to
-model the residuals using embeddings and LLRs from that same encoder.
-The readout produces one score per variant without combining
-predictions from different models.
+Two variants can have similar masked log-likelihood ratios (LLRs) and
+different measured ranks. Can a single frozen encoder help distinguish
+them? VarCadence fits a linear trend in transformed training ranks against
+the LLR, then uses kernel ridge regression on the residuals. Both the
+embeddings and the LLR come from the same encoder.
+
+[HuggingFace Regressor](https://github.com/ProteinGym/proteingym-models/tree/main/models/huggingface-regressor)
+fits ridge regression to pooled embeddings.
+[Kermut](https://github.com/ProteinGym/proteingym-models/tree/main/models/kermut)
+already uses a linear mean for zero-shot scores and combines sequence and
+structure kernels. VarCadence adapts AMK v4 to compare ranks using only
+sequence inputs. Its residual model retains site and neighborhood
+information alongside a whole-sequence summary, with no structural input
+or alignment. The trend and residual together yield one score per variant.
+
+The cached and end-to-end comparison in the pull request checks agreement
+between implementations. It cannot isolate individual feature effects or
+establish a leaderboard rank.
 
 The embedding block concatenates reference, variant and difference vectors
 at three resolutions (whole sequence, changed site and a window of radius
@@ -102,14 +114,22 @@ docker run --rm --network none \
 
 ## Credit and licensing
 
-The wrapper and tests use the repository's MIT license. The implementation
-adapts the rank-Gaussian readout from CytoLex AMK v4 using only
-single-sequence features. The [ESM-C authors](https://biohub.ai/papers/esm_protein.pdf)
-provide the frozen backbone and tokenizer. The [model card](https://huggingface.co/biohub/ESMC-600M)
-lists MIT and additional terms, including [third-party notices](https://github.com/Biohub/esm/blob/main/THIRD_PARTY_NOTICE.md)
-and the [Biohub Acceptable Use Policy](https://biohub.org/acceptable-use-policy/).
-Scientific benchmarking is an intended research use subject to those terms.
-The image loads the native Transformers implementation with remote code disabled.
+The wrapper and tests follow the [ProteinGym MIT license](LICENSE).
+The readout adapts [CytoLex AMK v4](https://github.com/CytoLex/AAKG-M)
+([Apache 2.0](APACHE_LICENSE)). No CytoLex prediction tables, feature
+archives or trained weights are distributed with this model.
+
+The frozen encoder and tokenizer come from [Biohub ESM-C](https://biohub.ai/papers/esm_protein.pdf).
+The [checkpoint card](https://huggingface.co/biohub/ESMC-600M) lists MIT
+and additional terms. See the [ESM-C license](ESMC_LICENSE),
+[third-party notices](THIRD_PARTY_NOTICE.md) and
+[Biohub Acceptable Use Policy](https://biohub.org/acceptable-use-policy/).
+Research benchmarking is subject to these terms. The native Transformers
+loader uses local files with remote code disabled.
+
+The Docker image ships `LICENSE`, `ESMC_LICENSE`, `APACHE_LICENSE` and
+`THIRD_PARTY_NOTICE.md` in `/opt/program/`. It also includes the upstream
+checkpoint card at `/opt/program/data/esmc-600m/README.md`.
 
 ## Build-time network access
 
