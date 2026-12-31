@@ -1,0 +1,82 @@
+{
+  "venusrem/venusrem/structure/__init__.py": {
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0
+  },
+  "venusrem/venusrem/structure/encoder/__init__.py": {
+    "sha": "2a9678d4bdecd18efc6b4707caf9ce4d69e70232",
+    "size": 33
+  },
+  "venusrem/venusrem/structure/encoder/gvp.py": {
+    "sha": "6ea1cf702c2a835102b1e92149e088c11ec10474",
+    "size": 6284
+  },
+  "venusrem/venusrem/structure/encoder/layer.py": {
+    "sha": "56d33662310f8eddbaf70d24ed9fbc738f7eb5c7",
+    "size": 14758
+  },
+  "venusrem/venusrem/structure/quantizer.py": {
+    "sha": "5d0a833408a4e5b0ca05f0255bfc192b16f921b7",
+    "size": 18420
+  },
+  "venusrem/venusrem/structure/static/1024.joblib": {
+    "sha": "556385d1ca537571f5c5db4f605e56b2387fee25",
+    "size": 21040620
+  },
+  "venusrem/venusrem/structure/static/128.joblib": {
+    "sha": "d104dd2b30ee514557955b1baf88a1040160bb33",
+    "size": 19205612
+  },
+  "venusrem/venusrem/structure/static/20.joblib": {
+    "sha": "3cba5b40e460279796be5f26f675491187deac1d",
+    "size": 18984427
+  },
+  "venusrem/venusrem/structure/static/2048.joblib": {
+    "sha": "15b04132585b23973d159d7ae85f01177cb20661",
+    "size": 23137772
+  },
+  "venusrem/venusrem/structure/static/4096.joblib": {
+    "sha": "c3066f3d5343d6330f08f81c4b0f8d70ad4771d1",
+    "size": 27332076
+  },
+  "venusrem/venusrem/structure/static/512.joblib": {
+    "sha": "62f83c7e45ceec8fb0a462af1725267d0ec9475e",
+    "size": 19992044
+  },
+  "venusrem/venusrem/structure/static/AE.pt": {
+    "sha": "c6a964ae61f2230f79f2ea9edfaa23001291bc1a",
+    "size": 23669861
+  },
+  "venusrem2/compute_fitness.py": {
+    "sha": "edb46e7f1564c817516312a199cfa5f87487596b",
+    "size": 19912
+  },
+  "venusrem2/get_struc_seq.py": {
+    "sha": "efdf8c58876e18d706ef03cc0f1d263b8e974e8f",
+    "size": 3979
+  },
+  "venusrem2/scoring/__init__.py": {
+    "sha": "03998e645384c2fc1f5a3d7b8b54f9be5aedbb80",
+    "size": 1045
+  },
+  "venusrem2/scoring/alignment_enhancer.py": {
+    "sha": "23539744c3061fa6c4e0d8b98061d44e6371049b",
+    "size": 17515
+  },
+  "venusrem2/scoring/entropy_alpha.py": {
+    "sha": "4d4c320e11f0675e287ffdd55ee30f6826e0bc07",
+    "size": 6031
+  },
+  "venusrem2/scoring/mutant_parse.py": {
+    "sha": "af81494c80f5cb1ba4c72d7e3b6caf91d6fcab57",
+    "size": 1401
+  },
+  "venusrem2/scoring/scoring_heads.py": {
+    "sha": "742788f669ef29915560c967d66967468748db7c",
+    "size": 15306
+  },
+  "venusrem2/scoring/structure_weights.py": {
+    "sha": "de4af4b07556b02952f81a7d4ab67c5c1767dacb",
+    "size": 7878
+  }
+}

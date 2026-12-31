@@ -1,0 +1,52 @@
+[project]
+name = "proteingym-models-venusrem2"
+version = "0.1.0"
+description = "ProteinGym adapter for the published VenusREM2 benchmark submission"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "proteingym-base==0.2.0",
+    "evedesign[proteingym]==0.0.8",
+    # ProSST checkpoints ship custom modeling code (trust_remote_code=True).
+    # Pinned <5: transformers 5 ignores the remote code's list-style
+    # _tied_weights_keys and randomly initializes the MLM decoder.
+    "transformers>=4.46,<5",
+    "torch==2.8.0",
+    # GVP layers of the upstream structure quantizer (structure/encoder/)
+    "torch_geometric",
+    "torch_scatter",
+    # k-means codebooks (structure/static/<vocab>.joblib) are sklearn objects
+    "joblib",
+    "pathos",
+    "mdtraj",
+    "huggingface-hub>=0.34,<1",
+    "scikit-learn",
+    "biopython",
+    "biotite",
+    "tqdm",
+    "pandas",
+    "numpy>=2.1,<2.5",
+    "scipy",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torch_scatter = { path = "vendor/torch_scatter_shim" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/proteingym"]
+
+[tool.ruff]
+line-length = 88
+
+[dependency-groups]
+dev = ["pytest~=8.4.1"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
